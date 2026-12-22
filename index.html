@@ -1043,9 +1043,11 @@ async function record(auto) {
       watch = setInterval(() => {
         mic.getFloatTimeDomainData(wave);
         const level = Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length), now = Date.now();
-        if (level > Math.max(0.02, noise * 3)) heardAt = now;
-        const quiet = !heardAt && now - started > 5000;
-        if (quiet || (heardAt && now - heardAt > 1300) || now - started > 15000) {
+        const loud = Math.max(0.015, Math.min(0.05, noise * 3));
+        // Skip the wake beep, then use a lower bar once speech has started
+        if (now - started > 350 && level > (heardAt ? loud * 0.6 : loud)) heardAt = now;
+        const quiet = !heardAt && now - started > 7000;
+        if (quiet || (heardAt && now - heardAt > 2200) || now - started > 30000) {
           rec.cancelled = quiet;
           rec.stop();
         }
