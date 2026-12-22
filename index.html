@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Voice assistant</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;500&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +62,8 @@ button{cursor:pointer}
 .tool button:hover,#wake:hover,#memlist button:hover,#picker button:hover{background:rgba(255,255,255,.15)}
 #wake{width:100%}
 [hidden]{display:none!important}
+#full{position:fixed;z-index:4;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));padding:10px 16px;color:inherit;font:300 15px Outfit,system-ui;background:var(--glass);border:1px solid var(--edge);border-radius:20px;box-shadow:var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+body{padding-top:calc(64px + env(safe-area-inset-top))}
 #cambox{width:100%;max-width:420px}
 #cam{display:block;width:100%;border-radius:24px;border:1px solid var(--edge);box-shadow:var(--lift);transform:scaleX(-1)}
 #log img{display:block;width:180px;max-width:100%;margin-top:10px;border-radius:14px}
@@ -77,6 +82,7 @@ body.cited{padding-right:276px}
 </style>
 </head>
 <body>
+<button id="full">Full screen</button>
 <div id="clock"></div>
 <div id="date"></div>
 <div class="tool" id="tbox" hidden>Timer <b id="left">0:00</b><button id="tstop">Cancel</button></div>
@@ -148,6 +154,26 @@ const lists = { llm: [], stt: [], tts: [] };
 const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const status = t => $('status').textContent = t;
+
+// Full screen
+const page = document.documentElement;
+const fullElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+// Already full screen when opened from a home screen icon
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) $('full').hidden = true;
+$('full').onclick = async () => {
+  const enter = page.requestFullscreen || page.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (!enter) return status('To go full screen here, tap Share, then Add to Home Screen, and open it from that icon.');
+  try {
+    if (fullElement()) await exit.call(document);
+    else await enter.call(page, { navigationUI: 'hide' });
+  } catch (e) {
+    status('Could not change full screen: ' + e.message);
+  }
+};
+document.onfullscreenchange = document.onwebkitfullscreenchange = () => {
+  $('full').textContent = fullElement() ? 'Exit full screen' : 'Full screen';
+};
 
 for (const id of ['key', 'llm', 'stt', 'tts', 'city', 'persona']) {
   if (load(id) !== null && (load(id) || id === 'persona')) $(id).value = load(id);
