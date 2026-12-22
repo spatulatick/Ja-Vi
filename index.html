@@ -96,6 +96,8 @@ body.pong #wave{height:min(55vh,440px);-webkit-mask-image:none;mask-image:none;t
 #arcade iframe{flex:1;border:0;border-radius:16px;background:#000;width:100%}
 #arcadeclose,#pinset{color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:11px 18px;font:300 16px Outfit,system-ui}
 #burger{position:fixed;left:12px;top:12px;z-index:3;width:48px;height:48px;font-size:24px;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px}
+#full{position:fixed;left:68px;top:12px;z-index:3;width:48px;height:48px;font-size:22px;line-height:1;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px}
+#full:hover{background:rgba(255,255,255,.15)}
 #drawer{position:fixed;inset:0;z-index:4;background:rgba(3,5,20,.6)}
 #panel{width:min(420px,92vw);height:100%;overflow-y:auto;padding:14px 18px;background:#111736;border-right:1px solid var(--edge)}
 .tabs{display:flex;gap:8px}
@@ -111,6 +113,7 @@ body.pong #wave{height:min(55vh,440px);-webkit-mask-image:none;mask-image:none;t
 </head>
 <body>
 <button id="burger" aria-label="Menu">☰</button>
+<button id="full" aria-label="Full screen">⛶</button>
 <div id="drawer" hidden><nav id="panel">
 <div class="tabs"><button id="tab-games">Games</button><button id="tab-settings">Settings</button><button id="menuclose" aria-label="Close menu">✕</button></div>
 <div id="games"><ul id="gamelist"></ul><p id="nogames">No saved games yet. Say “make me a game” to invent one.</p></div>
@@ -920,6 +923,27 @@ $('menuclose').onclick = closeMenu;
 $('drawer').onclick = e => { if (e.target === $('drawer')) closeMenu(); };
 $('tab-games').onclick = () => openMenu('games');
 $('tab-settings').onclick = () => openMenu('settings');
+
+const fsBtn = $('full'), root = document.documentElement;
+const markFull = () => {
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  fsBtn.textContent = on ? '⤡' : '⛶';
+  fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+};
+fsBtn.onclick = () => {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } else if (root.requestFullscreen) {
+    root.requestFullscreen().catch(() => status('Full screen is not available here.'));
+  } else if (root.webkitRequestFullscreen) {
+    root.webkitRequestFullscreen();
+  } else {
+    status('Full screen is not available on this device.');
+  }
+};
+document.addEventListener('fullscreenchange', markFull);
+document.addEventListener('webkitfullscreenchange', markFull);
+markFull();
 
 function listGames() {
   $('nogames').hidden = games.length > 0;
