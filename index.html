@@ -2,10 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice assistant</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;500&display=swap" rel="stylesheet">
 <style>
@@ -62,11 +59,6 @@ button{cursor:pointer}
 .tool button:hover,#wake:hover,#memlist button:hover,#picker button:hover{background:rgba(255,255,255,.15)}
 #wake{width:100%}
 [hidden]{display:none!important}
-#full{position:fixed;z-index:4;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));padding:10px 16px;color:inherit;font:300 15px Outfit,system-ui;background:var(--glass);border:1px solid var(--edge);border-radius:20px;box-shadow:var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
-body{padding-top:calc(64px + env(safe-area-inset-top))}
-#cambox{width:100%;max-width:420px}
-#cam{display:block;width:100%;border-radius:24px;border:1px solid var(--edge);box-shadow:var(--lift);transform:scaleX(-1)}
-#log img{display:block;width:180px;max-width:100%;margin-top:10px;border-radius:14px}
 #overlay{position:fixed;inset:0;z-index:5;background:rgba(3,5,20,.75);padding:16px;display:flex;justify-content:center}
 #picker{width:100%;max-width:640px;overflow-y:auto;padding:18px;border-radius:24px;border:1px solid var(--edge);background:rgba(20,26,58,.88);box-shadow:var(--lift);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px)}
 #results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:6px 0}
@@ -79,17 +71,78 @@ body{padding-top:calc(64px + env(safe-area-inset-top))}
 #sources li{margin-bottom:10px;overflow-wrap:anywhere}
 body.cited{padding-right:276px}
 @media (max-width:700px){#sources{position:static;width:100%;max-width:640px}body.cited{padding-right:24px}}
+body.eyes #stage{display:flex;flex-direction:column;align-items:center}
+body.eyes #wave{height:min(42vh,340px);-webkit-mask-image:none;mask-image:none}
+body.eyes #clock{font-size:64px;margin-top:0}
+body.eyes #date{margin-top:-10px}
+body.eyes #wave{touch-action:none;cursor:grab}
+#game{width:100%;max-width:760px;padding:16px;border-radius:24px;background:rgba(8,10,22,.78);border:1px solid var(--edge)}
+#game .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#game .team{flex:1;min-width:0;padding:10px 14px;border-radius:14px;font-weight:500}
+#game .team small,#game .mid small{display:block;font-weight:300;opacity:.8}
+#game .score{font-size:48px;font-weight:500;font-variant-numeric:tabular-nums}
+#game .mid{text-align:center;font-size:14px}
+#game .field{display:flex;height:56px;margin:12px 0;border-radius:10px;overflow:hidden}
+#game .zone{width:9%}
+#game .grass{flex:1;position:relative;background:repeating-linear-gradient(90deg,#1f6b3a 0,#1f6b3a calc(10% - 2px),rgba(255,255,255,.5) calc(10% - 2px),#1f6b3a 10%)}
+#game .ball{position:absolute;top:21px;width:22px;height:14px;margin-left:-11px;border-radius:50%;background:#a5592a;border:2px solid #fff;transition:left 1s}
+#game svg{width:100%;height:56px}
+#game button{background:none;border:0;color:inherit;font:300 15px Outfit,system-ui}
+body.game.eyes #wave{height:180px}
+body.pong #stage{display:flex;flex-direction:column;align-items:center}
+body.pong #wave{height:min(55vh,440px);-webkit-mask-image:none;mask-image:none;touch-action:none;background:rgba(0,0,0,.28);border-radius:24px}
+#quit{color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:10px 18px;font:300 16px Outfit,system-ui}
+#arcade{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:#070a18;padding:10px;gap:8px}
+#arcade iframe{flex:1;border:0;border-radius:16px;background:#000;width:100%}
+#arcadeclose,#pinset{color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:11px 18px;font:300 16px Outfit,system-ui}
+#burger{position:fixed;left:12px;top:12px;z-index:3;width:48px;height:48px;font-size:24px;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px}
+#drawer{position:fixed;inset:0;z-index:4;background:rgba(3,5,20,.6)}
+#panel{width:min(420px,92vw);height:100%;overflow-y:auto;padding:14px 18px;background:#111736;border-right:1px solid var(--edge)}
+.tabs{display:flex;gap:8px}
+.tabs button,#gamelist button,#arcadeedit{color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:11px 16px;font:300 16px Outfit,system-ui}
+.tabs button[aria-pressed=true]{border-color:var(--glow);background:rgba(143,214,255,.18)}
+#menuclose{margin-left:auto}
+#gamelist{list-style:none;padding:0}
+#gamelist li{display:flex;gap:8px;margin:10px 0}
+#gamelist li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+.bar{display:flex;align-items:center;gap:10px}
+#arcadestatus{flex:1;text-align:center;font-size:15px}
 </style>
 </head>
 <body>
-<button id="full">Full screen</button>
+<button id="burger" aria-label="Menu">☰</button>
+<div id="drawer" hidden><nav id="panel">
+<div class="tabs"><button id="tab-games">Games</button><button id="tab-settings">Settings</button><button id="menuclose" aria-label="Close menu">✕</button></div>
+<div id="games"><ul id="gamelist"></ul><p id="nogames">No saved games yet. Say “make me a game” to invent one.</p></div>
+<div id="settings">
+<label class="switch"><input id="face" type="checkbox"> Show eyes</label>
+<p><button id="pinset">Set or change model PIN</button></p>
+<label>Call name<select id="name">
+<option value="hey_jarvis_v0.1">Hey Jarvis</option>
+<option value="alexa_v0.1">Alexa</option>
+<option value="hey_mycroft_v0.1">Hey Mycroft</option>
+<option value="hey_rhasspy_v0.1">Hey Rhasspy</option>
+</select></label>
+<p><button id="wake">Turn on wake word</button></p>
+<label class="switch"><input id="follow" type="checkbox" checked> Keep listening after a reply</label>
+<label>Personality and instructions<textarea id="persona" rows="4" placeholder="e.g. Talk like a calm butler and call me sir."></textarea></label>
+<label>Home city<input id="city" placeholder="e.g. Portland"></label>
+<div>Memory<ul id="memlist"></ul></div>
+<label class="switch"><input id="web" type="checkbox"> Let it search the web (costs extra)</label>
+<label>OpenRouter API key<input id="key" type="password"></label>
+<label>Brain model<input id="llm" value="openrouter/auto" readonly></label>
+<label>Transcription model<input id="stt" value="openai/whisper-1" readonly></label>
+<label>Voice model<input id="tts" readonly placeholder="Tap to choose"></label>
+<label>Voice<select id="voice"></select></label>
+</div>
+</nav></div>
 <div id="clock"></div>
 <div id="date"></div>
 <div class="tool" id="tbox" hidden>Timer <b id="left">0:00</b><button id="tstop">Cancel</button></div>
 <div class="tool" id="swbox" hidden>Stopwatch <b id="sw">0:00.0</b><button id="sgo">Start</button><button id="sreset">Reset</button></div>
-<div id="cambox" hidden><video id="cam" autoplay muted playsinline></video></div>
 <div id="stage">
 <canvas id="wave" aria-hidden="true"></canvas>
+<button id="quit" hidden>Quit ping pong</button>
 <button id="talk">Tap to talk</button>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -108,30 +161,13 @@ body.cited{padding-right:276px}
 </svg>
 
 <div id="status" role="status"></div>
+<div id="arcade" hidden><div class="bar"><button id="arcadeedit">Edit</button><span id="arcadestatus"></span><button id="arcadeclose">Close</button></div></div>
 <div class="tool" id="albox" hidden><span id="allist"></span><button id="alstop" hidden>Stop alarm</button></div>
+<div id="game" hidden></div>
 <div class="tool" id="wx" hidden><span id="wxtext"></span><a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#9fc4ee;font-size:13px">Weather by Open-Meteo</a></div>
 <div id="log"></div>
 <aside id="sources" hidden><h2>Sources</h2><ol id="srclist"></ol></aside>
-<details id="settings">
-<summary>Settings</summary>
-<label>Call name<select id="name">
-<option value="hey_jarvis_v0.1">Hey Jarvis</option>
-<option value="alexa_v0.1">Alexa</option>
-<option value="hey_mycroft_v0.1">Hey Mycroft</option>
-<option value="hey_rhasspy_v0.1">Hey Rhasspy</option>
-</select></label>
-<p><button id="wake">Turn on wake word</button></p>
-<label class="switch"><input id="follow" type="checkbox" checked> Keep listening after a reply (wake word only)</label>
-<label>Personality and instructions<textarea id="persona" rows="4" placeholder="e.g. Talk like a calm butler and call me sir."></textarea></label>
-<label>Home city<input id="city" placeholder="e.g. Portland"></label>
-<div>Memory<ul id="memlist"></ul></div>
-<label class="switch"><input id="web" type="checkbox"> Let it search the web (costs extra)</label>
-<label>OpenRouter API key<input id="key" type="password"></label>
-<label>Brain model<input id="llm" value="openrouter/auto" readonly></label>
-<label>Transcription model<input id="stt" value="openai/whisper-1" readonly></label>
-<label>Voice model<input id="tts" readonly placeholder="Tap to choose"></label>
-<label>Voice<select id="voice"></select></label>
-</details>
+
 <div id="overlay" hidden><div id="picker">
 <button id="close">Close</button>
 <input id="q" type="text" placeholder="Search by name or provider...">
@@ -143,7 +179,7 @@ body.cited{padding-right:276px}
 <div id="empty" hidden>No models match those filters.</div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
-<script>
+<script type="module">
 const $ = id => document.getElementById(id);
 const API = 'https://openrouter.ai/api/v1';
 const history = [];
@@ -151,35 +187,48 @@ let analyser, player, mode = 'idle';
 let recorder, ctx, target = 'llm';
 const lists = { llm: [], stt: [], tts: [] };
 
-const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-const status = t => $('status').textContent = t;
-
-// Full screen
-const page = document.documentElement;
-const fullElement = () => document.fullscreenElement || document.webkitFullscreenElement;
-// Already full screen when opened from a home screen icon
-if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) $('full').hidden = true;
-$('full').onclick = async () => {
-  const enter = page.requestFullscreen || page.webkitRequestFullscreen;
-  const exit = document.exitFullscreen || document.webkitExitFullscreen;
-  if (!enter) return status('To go full screen here, tap Share, then Add to Home Screen, and open it from that icon.');
-  try {
-    if (fullElement()) await exit.call(document);
-    else await enter.call(page, { navigationUI: 'hide' });
-  } catch (e) {
-    status('Could not change full screen: ' + e.message);
+// Everything is kept in IndexedDB and mirrored in memory so reads stay instant.
+const cache = new Map();
+let db = null;
+const done = req => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
+try {
+  const open = indexedDB.open('assistant', 1);
+  open.onupgradeneeded = () => open.result.createObjectStore('kv');
+  db = await done(open);
+  const store = db.transaction('kv').objectStore('kv');
+  const [keys, values] = await Promise.all([done(store.getAllKeys()), done(store.getAll())]);
+  keys.forEach((k, i) => cache.set(k, values[i]));
+} catch (e) { console.warn('Storage unavailable', e); }
+const load = k => cache.has(k) ? cache.get(k) : null;
+const save = (k, v) => {
+  cache.set(k, v);
+  if (!db) return;
+  const tx = db.transaction('kv', 'readwrite');
+  tx.objectStore('kv').put(v, k);
+  tx.onerror = () => status('Could not save. Storage may be full.');
+};
+// Move anything saved by the older version over, once.
+try {
+  for (const k of ['key', 'llm', 'stt', 'tts', 'city', 'persona', 'voice', 'web', 'follow', 'face', 'name', 'pin', 'memory', 'alarms']) {
+    const old = localStorage.getItem(k);
+    if (old === null) continue;
+    if (db && !cache.has(k)) {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(old, k);
+      await new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = no; });
+      cache.set(k, old);
+    }
+    if (db) localStorage.removeItem(k);
+    else cache.set(k, old);
   }
-};
-document.onfullscreenchange = document.onwebkitfullscreenchange = () => {
-  $('full').textContent = fullElement() ? 'Exit full screen' : 'Full screen';
-};
+} catch {}
+const status = t => { $('status').textContent = t; $('arcadestatus').textContent = t; };
 
 for (const id of ['key', 'llm', 'stt', 'tts', 'city', 'persona']) {
   if (load(id) !== null && (load(id) || id === 'persona')) $(id).value = load(id);
   $(id).onchange = () => save(id, $(id).value.trim());
 }
-if (!$('key').value) { $('settings').open = true; status('Add your API key in Settings.'); }
+if (!$('key').value) { openMenu('settings'); status('Add your API key in Settings.'); }
 
 function fillVoices() {
   const m = lists.tts.find(x => x.id === $('tts').value);
@@ -191,6 +240,14 @@ $('voice').onchange = () => save('voice', $('voice').value);
 
 
 function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+
+// Speech models bill by different units, so label each by the kind of rate listed.
+function speechPrice(m) {
+  if (m.in < 0) return 'Varies';
+  if (!m.in && !m.out) return 'Price not listed';
+  if (target === 'stt') return m.out ? '$' + m.in.toFixed(2) + ' / $' + m.out.toFixed(2) + ' per M tokens' : '$' + (m.in * 60 / 1e6).toFixed(4) + ' per min';
+  return m.out ? '$' + m.in.toFixed(2) + ' / $' + m.out.toFixed(2) + ' per M tokens' : '$' + m.in.toFixed(2) + ' per M characters';
+}
 
 function showModels() {
   const q = $('q').value.trim().toLowerCase();
@@ -206,7 +263,7 @@ function showModels() {
     const b = el('button', '');
     const left = el('span', m.name + (m.vision ? ' · vision' : '') + (m.thinks ? ' · thinking' : ''));
     left.append(el('small', m.id));
-    const price = !brain ? '' : m.in < 0 ? 'Varies' : m.in === 0 && m.out === 0 ? 'Free' : '$' + m.in.toFixed(2) + ' / $' + m.out.toFixed(2);
+    const price = !brain ? speechPrice(m) : m.in < 0 ? 'Varies' : m.in === 0 && m.out === 0 ? 'Free' : '$' + m.in.toFixed(2) + ' / $' + m.out.toFixed(2);
     const right = el('span', price);
     right.append(el('small', m.ctx ? (m.ctx / 1000).toFixed(0) + 'k ctx' : ''));
     b.append(left, right);
@@ -216,8 +273,24 @@ function showModels() {
   }));
 }
 
+function pinOk() {
+  const pin = load('pin');
+  if (!pin) return true;
+  const typed = prompt('Enter the model PIN');
+  if (typed === pin) return true;
+  if (typed !== null) status('Wrong PIN.');
+  return false;
+}
+$('pinset').onclick = () => {
+  if (!pinOk()) return;
+  const next = prompt('New PIN. Leave empty to remove it.');
+  if (next === null) return;
+  save('pin', next.trim());
+  status('');
+};
 for (const id of ['llm', 'stt', 'tts']) {
   $(id).onclick = () => {
+    if (!pinOk()) return;
     target = id;
     $('q').value = ''; $('price').value = 60; $('vision').checked = false;
     $('overlay').hidden = false;
@@ -254,6 +327,7 @@ $('follow').checked = load('follow') !== '0';
 $('follow').onchange = () => save('follow', $('follow').checked ? '1' : '0');
 
 function stopTalking() {
+  editing = null;
   turn++;
   abort.abort();
   abort = new AbortController();
@@ -284,7 +358,6 @@ function addLine(text, cls) {
   p.textContent = text;
   p.className = cls;
   $('log').prepend(p);
-  return p;
 }
 
 const toBase64 = blob => new Promise((ok, no) => {
@@ -311,12 +384,209 @@ tick();
 setInterval(tick, 1000);
 
 const canvas = $('wave'), g = canvas.getContext('2d'), samples = new Uint8Array(1024);
+let gazeX = 0, gazeY = 0, glanceAt = 0, blinkAt = 0, happyUntil = 0;
+const eye = { w: 1, h: 1, x: 0, y: 0, lid: 0 };
+const pulls = [-1, 1].map(side => ({ side, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0 }));
+let grab = null;
+function drawFace(t, w, h) {
+  if (t > glanceAt) { glanceAt = t + 1500 + Math.random() * 3000; gazeX = Math.random() < 0.5 ? 0 : Math.random() * 2 - 1; gazeY = Math.random() - 0.5; }
+  if (t > blinkAt + 160) blinkAt = t + 2000 + Math.random() * 3500;
+  let level = 0;
+  if ((mode === 'rec' || mode === 'speak') && analyser) {
+    analyser.getByteTimeDomainData(samples);
+    level = Math.min(1, samples.reduce((max, v) => Math.max(max, Math.abs(v - 128)), 0) / 60);
+  }
+  const hour = new Date().getHours(), happy = t < happyUntil;
+  const goal = { w: 1, h: 1, x: gazeX, y: gazeY, lid: 0 };
+  if (mode === 'rec') Object.assign(goal, { w: 1.12 + level * 0.15, h: 1.12 + level * 0.2, x: 0, y: 0 });
+  else if (mode === 'think') Object.assign(goal, { h: 0.75, x: 0.8 + Math.sin(t / 600) * 0.3, y: -1 });
+  else if (mode === 'speak') Object.assign(goal, { w: 1 + level * 0.1, h: 0.9 + level * 0.25, x: 0, y: -level * 0.6 });
+  else if (ringing || alarm) Object.assign(goal, { w: 1.2, h: 1.2, x: Math.sin(t / 60), y: 0 });
+  else if (hour >= 22 || hour < 6) goal.lid = 0.55;
+  for (const k in goal) eye[k] += (goal[k] - eye[k]) * 0.18;
+
+  const size = Math.min(w / 6, h / 2.2), blink = t > blinkAt ? 0.08 : 1;
+  const ew = size * eye.w, eh = size * 1.3 * eye.h * blink;
+  g.fillStyle = mode === 'rec' ? '#ffb3a7' : '#9fe3ff';
+  g.shadowColor = g.fillStyle;
+  g.shadowBlur = 24;
+  for (const side of [-1, 1]) {
+    const x = w / 2 + side * size * 1.05 + eye.x * size * 0.3, y = h / 2 + eye.y * size * 0.25;
+    const p = pulls[side < 0 ? 0 : 1];
+    p.cx = x; p.cy = y;
+    if (!grab || grab.p !== p) {
+      p.vx = (p.vx - p.x * 0.18) * 0.84;
+      p.vy = (p.vy - p.y * 0.18) * 0.84;
+      p.x += p.vx;
+      p.y += p.vy;
+    }
+    const length = Math.hypot(p.x, p.y), angle = Math.atan2(p.y, p.x), stretch = 1 + length / (size * 1.4);
+    g.save();
+    g.translate(x + p.x * 0.5, y + p.y * 0.5);
+    g.rotate(angle);
+    g.scale(stretch, 1 / Math.sqrt(stretch));
+    g.rotate(-angle);
+    g.translate(-x, -y);
+    g.beginPath();
+    if (happy) {
+      g.arc(x, y + size * 0.25, ew * 0.55, Math.PI, 0);
+      g.arc(x, y + size * 0.25, ew * 0.25, 0, Math.PI, true);
+    } else {
+      const r = Math.min(ew, eh) * 0.45, l = x - ew / 2, top = y - eh / 2 + eh * eye.lid, bottom = y + eh / 2;
+      g.moveTo(l + r, top);
+      g.arcTo(l + ew, top, l + ew, bottom, r * (1 - eye.lid));
+      g.arcTo(l + ew, bottom, l, bottom, r);
+      g.arcTo(l, bottom, l, top, r);
+      g.arcTo(l, top, l + ew, top, r * (1 - eye.lid));
+    }
+    g.fill();
+    g.restore();
+  }
+}
+const spot = e => { const box = $('wave').getBoundingClientRect(); return { x: e.clientX - box.left, y: e.clientY - box.top }; };
+$('wave').onpointerdown = e => {
+  if (pong) {
+    if (pong.mine >= 7 || pong.theirs >= 7) return startPong();
+    $('wave').setPointerCapture(e.pointerId);
+    pong.me = spot(e).y / $('wave').clientHeight;
+    pong.held = true;
+    return;
+  }
+  if (!$('face').checked) return;
+  const at = spot(e), gap = p => Math.hypot(at.x - p.cx, at.y - p.cy);
+  const p = gap(pulls[0]) < gap(pulls[1]) ? pulls[0] : pulls[1];
+  if (gap(p) > $('wave').clientHeight / 2) return;
+  grab = { p, x: at.x - p.x, y: at.y - p.y, moved: false, startX: at.x, startY: at.y };
+  $('wave').setPointerCapture(e.pointerId);
+};
+$('wave').onpointermove = e => {
+  if (pong && pong.held) pong.me = Math.max(0.1, Math.min(0.9, spot(e).y / $('wave').clientHeight));
+  if (!grab) return;
+  const at = spot(e), limit = $('wave').clientWidth * 0.4;
+  if (Math.hypot(at.x - grab.startX, at.y - grab.startY) > 8) grab.moved = true;
+  grab.p.x = Math.max(-limit, Math.min(limit, at.x - grab.x));
+  grab.p.y = Math.max(-limit, Math.min(limit, at.y - grab.y));
+  grab.p.vx = grab.p.vy = 0;
+};
+$('wave').onpointerup = () => {
+  if (pong) pong.held = false; if (grab && !grab.moved) happyUntil = performance.now() + 2000; grab = null; };
+$('wave').onpointercancel = () => { grab = null; };
+const showFace = () => document.body.classList.toggle('eyes', $('face').checked);
+$('face').checked = load('face') !== '0';
+$('face').onchange = () => { save('face', $('face').checked ? '1' : '0'); showFace(); };
+showFace();
+
+let pong = null;
+function blip(freq) {
+  if (!ctx) return;
+  const o = ctx.createOscillator(), vol = ctx.createGain();
+  vol.gain.value = 0.15;
+  o.frequency.value = freq;
+  o.connect(vol);
+  vol.connect(ctx.destination);
+  o.start();
+  o.stop(ctx.currentTime + 0.05);
+}
+function startPong() {
+  unlockAudio();
+  pong = { since: performance.now(), last: 0, me: 0.5, cpu: 0.5, mine: 0, theirs: 0, x: 0.5, y: 0.5, vx: 0, vy: 0, wait: 0 };
+  serve(performance.now() + 700, -1);
+  document.body.classList.add('pong');
+  $('quit').hidden = false;
+  return 'Game on. Drag to move your paddle. First to seven wins.';
+}
+function stopPong() {
+  pong = null;
+  document.body.classList.remove('pong');
+  $('quit').hidden = true;
+  return 'Game closed.';
+}
+$('quit').onclick = stopPong;
+function serve(now, direction) {
+  Object.assign(pong, { x: 0.5, y: 0.5, vx: direction * 0.45, vy: (Math.random() - 0.5) * 0.7, wait: now + 900 });
+}
+function drawPong(t, w, h) {
+  const p = pong, dt = Math.min(0.03, (t - p.last) / 1000 || 0);
+  p.last = t;
+  const intro = Math.min(1, Math.max(0, (t - p.since) / 700)), ease = 1 - Math.pow(1 - intro, 3);
+  const r = 11, paddle = h * 0.24, edge = 28, over = p.mine >= 7 || p.theirs >= 7;
+  if (!over && intro === 1 && t > p.wait && mode !== 'rec') {
+    if (t > (p.flipAt || 0)) {
+      p.smart = !p.smart;
+      p.flipAt = t + 4000 + Math.random() * 6000;
+      p.miss = (Math.random() - 0.5) * 0.45;
+    }
+    let chase = 0.5;
+    if (p.vx > 0 && p.smart) {
+      const top = r / h, span = 1 - top * 2;
+      const raw = p.y + p.vy * Math.max(0, (w - edge - r) / w - p.x) / p.vx;
+      const folded = (((raw - top) % (span * 2)) + span * 2) % (span * 2);
+      chase = top + (folded > span ? span * 2 - folded : folded);
+    } else if (p.vx > 0) chase = p.y + p.miss;
+    const speed = (p.smart ? 0.85 : 0.3) * dt;
+    p.cpu += Math.max(-speed, Math.min(speed, chase - p.cpu));
+    p.cpu = Math.max(0.12, Math.min(0.88, p.cpu));
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if ((p.y * h < r && p.vy < 0) || (p.y * h > h - r && p.vy > 0)) { p.vy = -p.vy; blip(300); }
+    for (const [face, pad, dir] of [[edge, p.me, 1], [w - edge, p.cpu, -1]]) {
+      const reached = dir > 0 ? p.x * w - r <= face : p.x * w + r >= face;
+      const off = (p.y - pad) * h / (paddle / 2 + r);
+      if (p.vx * dir < 0 && reached && Math.abs(off) <= 1 && Math.abs(p.x * w - face) < 30) {
+        p.vx = dir * Math.min(1.1, Math.abs(p.vx) * 1.07);
+        p.vy = off * 0.7;
+        blip(520);
+      }
+    }
+    if (p.x < 0 || p.x > 1) {
+      const scored = p.x > 1;
+      scored ? p.mine++ : p.theirs++;
+      blip(scored ? 880 : 160);
+      serve(t, scored ? 1 : -1);
+    }
+  }
+  g.fillStyle = 'rgba(255,255,255,.25)';
+  for (let y = 8; y < h; y += 28) g.fillRect(w / 2 - 2, y, 4, 14);
+  g.textAlign = 'center';
+  g.font = '300 56px Outfit, sans-serif';
+  g.fillStyle = 'rgba(255,255,255,.7)';
+  g.fillText(p.mine, w * 0.32, 64);
+  g.fillText(p.theirs, w * 0.68, 64);
+  if (over) {
+    g.font = '500 34px Outfit, sans-serif';
+    g.fillText(p.mine >= 7 ? 'You win! Tap to play again' : 'I win! Tap to play again', w / 2, h / 2);
+  }
+  g.shadowBlur = 16;
+  g.fillStyle = g.shadowColor = '#9fe3ff';
+  const slide = (1 - ease) * 60;
+  g.fillRect(edge - 12 - slide, p.me * h - paddle / 2, 12, paddle);
+  g.fillStyle = g.shadowColor = '#ff8fd0';
+  g.fillRect(w - edge + slide, p.cpu * h - paddle / 2, 12, paddle);
+  if (over) return;
+  g.fillStyle = g.shadowColor = '#fff';
+  if (intro < 1 && $('face').checked) {
+    g.fillStyle = g.shadowColor = '#9fe3ff';
+    const size = Math.min(w / 6, h / 2.2), bw = size + (r * 2 - size) * ease, bh = size * 1.3 + (r * 2 - size * 1.3) * ease;
+    for (const side of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(w / 2 + side * size * 1.05 * (1 - ease), h / 2, bw / 2, bh / 2, 0, 0, 7);
+      g.fill();
+    }
+  } else {
+    g.beginPath();
+    g.arc(p.x * w, p.y * h, r * ease, 0, 7);
+    g.fill();
+  }
+}
+
 function draw(t) {
   requestAnimationFrame(draw);
   const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   g.scale(dpr, dpr);
+  if (pong) return drawPong(t, w, h);
+  if ($('face').checked) return drawFace(t, w, h);
   g.strokeStyle = g.fillStyle = mode === 'rec' ? '#ff7d95' : '#4cc3ff';
   g.lineWidth = 3;
   g.lineCap = 'round';
@@ -446,53 +716,12 @@ $('sgo').onclick = () => stopwatch(!swRunning());
 $('sreset').onclick = resetStopwatch;
 
 const numbers = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, 'forty five': 45, sixty: 60 };
-let volume = +load('volume') || 1, speed = +load('speed') || 1;
-function voiceSetting(q) {
-  const plain = q.replace(/[^a-z ]/g, '').replace(/\b(ok|okay|please|can you|could you|a little|a bit)\b/g, '').replace(/ +/g, ' ').trim();
-  const is = words => new RegExp('^(' + words + ')$').test(plain);
-  let reply;
-  if (is('(talk|speak|be) louder|louder|speak up|volume up|turn (it|the volume) up|turn up the volume')) { volume = Math.min(2, volume + 0.3); reply = 'Is this better?'; }
-  else if (is('(talk|speak|be) (quieter|softer)|quieter|softer|volume down|turn (it|the volume) down|turn down the volume')) { volume = Math.max(0.2, volume - 0.3); reply = 'Okay, I’ll be quieter.'; }
-  else if (is('slow down|(talk|speak) (slower|more slowly)|slower')) { speed = Math.max(0.7, speed - 0.15); reply = 'Okay, I’ll slow down.'; }
-  else if (is('speed up|(talk|speak) (faster|more quickly)|faster')) { speed = Math.min(1.6, speed + 0.15); reply = 'Okay, I’ll talk faster.'; }
-  else if (is('(normal|reset) (volume|speed|voice)|(talk|speak) normally')) { volume = speed = 1; reply = 'Back to normal.'; }
-  else return null;
-  save('volume', volume);
-  save('speed', speed);
-  return reply;
-}
-
-// Changes talking speed without changing pitch, so it works with any voice model
-function stretch(buf, rate) {
-  if (Math.abs(rate - 1) < 0.01) return buf;
-  const input = buf.getChannelData(0), sr = buf.sampleRate;
-  const hop = Math.round(sr * 0.02), size = hop * 2, search = Math.round(sr * 0.008);
-  const out = ctx.createBuffer(1, Math.ceil(input.length / rate) + size, sr), data = out.getChannelData(0);
-  let prev = 0;
-  for (let k = 0; ; k++) {
-    let at = Math.round(k * hop * rate);
-    if (at + size + search >= input.length) break;
-    if (k) {
-      let best = -Infinity, pick = at;
-      for (let d = -search; d <= search; d += 2) {
-        if (at + d < 0) continue;
-        let score = 0;
-        for (let i = 0; i < hop; i += 4) score += input[at + d + i] * input[prev + hop + i];
-        if (score > best) { best = score; pick = at + d; }
-      }
-      at = pick;
-    }
-    for (let i = 0; i < size; i++) data[k * hop + i] += input[at + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / size));
-    prev = at;
-  }
-  return out;
-}
-
 function command(said) {
   const q = said.toLowerCase().replace(/-/g, ' ');
-  const setting = voiceSetting(q);
-  if (setting) return setting;
-  if (/remind/.test(q)) return null;
+  if (/ping ?pong|\bpong\b/.test(q)) {
+    if (/stop|quit|close|end|exit/.test(q)) return stopPong();
+    if (/play|start|game|let.?s/.test(q)) return startPong();
+  }
   if (/stop ?watch/.test(q)) {
     if (/reset|clear/.test(q)) { resetStopwatch(); return 'Stopwatch reset.'; }
     if (/stop(?! ?watch)|pause/.test(q)) { stopwatch(false); return 'Stopwatch stopped at ' + Math.round(swTotal / 1000) + ' seconds.'; }
@@ -563,12 +792,11 @@ async function getWeather(place) {
 
 let alarms = [], ringing = 0;
 try { alarms = JSON.parse(load('alarms')) || []; } catch {}
-const alarmText = a => new Date(a.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + (a.daily ? ' daily' : '') + (a.remind ? ' reminder' : '') + (a.label ? ' (' + a.label + ')' : '');
-const reminders = [];
+const alarmText = a => new Date(a.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + (a.daily ? ' daily' : '') + (a.label ? ' (' + a.label + ')' : '');
 const alarmNumbers = () => alarms.map((a, i) => (i + 1) + '. ' + alarmText(a)).join('; ') || 'none';
 function saveAlarms() {
   save('alarms', JSON.stringify(alarms));
-  $('allist').textContent = alarms.length ? 'Alarms and reminders: ' + alarms.map(alarmText).join(', ') : 'Alarm ringing';
+  $('allist').textContent = alarms.length ? 'Alarms: ' + alarms.map(alarmText).join(', ') : 'Alarm ringing';
   $('albox').hidden = !alarms.length && !ringing;
   $('alstop').hidden = !ringing;
 }
@@ -586,9 +814,7 @@ setInterval(() => {
   if (!due.length) return;
   alarms = alarms.filter(a => a.at > now || a.daily);
   for (const a of due) {
-    // Reminders are still read out if they were missed
-    if (a.remind) reminders.push('Reminder: ' + a.label);
-    else if (now - a.at < 300000) ring(a);
+    if (now - a.at < 300000) ring(a);
     while (a.daily && a.at <= now) a.at = nextDay(a.at);
   }
   saveAlarms();
@@ -598,32 +824,218 @@ $('alstop').onclick = stopRing;
 if (alarms.length) status('Tap anywhere once so alarms can make sound.');
 document.addEventListener('click', unlockAudio, { once: true });
 
+const LEAGUES = { nfl: 'nfl/scoreboard', college: 'college-football/scoreboard?groups=80&limit=200' };
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/';
+let watching = null, gameTimer = 0;
+function hideGame() {
+  clearTimeout(gameTimer);
+  watching = null;
+  $('game').hidden = true;
+  document.body.classList.remove('game');
+  return 'Game closed.';
+}
+async function findGame(team, league) {
+  const q = team.toLowerCase().trim();
+  let loose = null;
+  for (const key of league ? [league] : ['nfl', 'college']) {
+    const data = await (await fetch(ESPN + LEAGUES[key])).json();
+    for (const ev of data.events || []) {
+      for (const c of ev.competitions[0].competitors) {
+        const names = [c.team.displayName, c.team.shortDisplayName, c.team.location, c.team.name, c.team.abbreviation].filter(Boolean).map(n => n.toLowerCase());
+        if (names.includes(q)) return { league: key, id: ev.id };
+        if (!loose && names.some(n => n.includes(q))) loose = { league: key, id: ev.id };
+      }
+    }
+  }
+  return loose;
+}
+const div = (cls, ...kids) => { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; };
+async function updateGame() {
+  const game = watching;
+  if (!game) return 'No game is on screen.';
+  clearTimeout(gameTimer);
+  gameTimer = setTimeout(() => updateGame().catch(() => {}), 20000);
+  const board = await (await fetch(ESPN + LEAGUES[game.league])).json();
+  const ev = (board.events || []).find(e => e.id === game.id);
+  if (!ev || game !== watching) return 'That game is no longer listed.';
+  const comp = ev.competitions[0], sit = comp.situation || {}, state = ev.status.type;
+  const away = comp.competitors.find(c => c.homeAway === 'away'), home = comp.competitors.find(c => c.homeAway === 'home');
+  let odds = [];
+  try {
+    const sum = await (await fetch(ESPN + game.league.replace('college', 'college-football') + '/summary?event=' + game.id)).json();
+    odds = (sum.winprobability || []).map(p => p.homeWinPercentage);
+  } catch {}
+  if (game !== watching) return 'Game closed.';
+  const colour = c => '#' + (c.team.color || '334466');
+  const side = c => {
+    const box = div('team', (c.curatedRank && c.curatedRank.current <= 25 ? c.curatedRank.current + ' ' : '') + c.team.shortDisplayName, el('small', ((c.records || [])[0] || {}).summary || ''));
+    box.style.background = colour(c);
+    return box;
+  };
+  const started = state.state !== 'pre';
+  const zone = c => { const z = div('zone'); z.style.background = colour(c); return z; };
+  const grass = div('grass');
+  if (state.state === 'in' && sit.yardLine !== undefined) { const ball = div('ball'); ball.style.left = (100 - sit.yardLine) + '%'; grass.append(ball); }
+  const close = el('button', 'Close ✕');
+  close.onclick = hideGame;
+  const kids = [
+    div('row', el('small', (game.league === 'nfl' ? 'NFL' : 'College football') + (state.state === 'in' ? ' · Live' : '')), close),
+    div('row', side(away), div('score', started ? away.score : ''), div('mid', state.shortDetail, el('small', sit.downDistanceText || '')), div('score', started ? home.score : ''), side(home)),
+    div('field', zone(away), grass, zone(home))
+  ];
+  const last = sit.lastPlay && sit.lastPlay.text;
+  if (last) kids.push(el('p', 'Last play: ' + last));
+  if (odds.length > 1) {
+    const now = odds[odds.length - 1], lead = now >= 0.5 ? home : away;
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), line = document.createElementNS(NS, 'polyline');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    line.setAttribute('points', odds.map((p, i) => (i / (odds.length - 1) * 100) + ',' + (100 - p * 100)).join(' '));
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', '#8fd6ff');
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.append(line);
+    kids.push(el('small', 'Win probability: ' + lead.team.shortDisplayName + ' ' + Math.round(Math.max(now, 1 - now) * 100) + '% (' + home.team.abbreviation + ' chances go up with the line)'), svg);
+  }
+  $('game').replaceChildren(...kids);
+  $('game').hidden = false;
+  document.body.classList.add('game');
+  if (state.state === 'post') clearTimeout(gameTimer);
+  return JSON.stringify({ status: state.detail, away: { team: away.team.displayName, score: away.score }, home: { team: home.team.displayName, score: home.score }, downAndDistance: sit.downDistanceText, lastPlay: last, homeWinProbability: odds[odds.length - 1] });
+}
+
+let games = load('games') || [], current = null, editing = null;
+function openMenu(tab) {
+  $('drawer').hidden = false;
+  for (const name of ['games', 'settings']) {
+    $(name).hidden = name !== tab;
+    $('tab-' + name).setAttribute('aria-pressed', name === tab);
+  }
+  if (tab === 'games') listGames();
+}
+const closeMenu = () => $('drawer').hidden = true;
+$('burger').onclick = () => openMenu('games');
+$('menuclose').onclick = closeMenu;
+$('drawer').onclick = e => { if (e.target === $('drawer')) closeMenu(); };
+$('tab-games').onclick = () => openMenu('games');
+$('tab-settings').onclick = () => openMenu('settings');
+
+function listGames() {
+  $('nogames').hidden = games.length > 0;
+  $('gamelist').replaceChildren(...games.map(game => {
+    const li = document.createElement('li'), play = el('button', game.title), edit = el('button', 'Edit'), remove = el('button', 'Delete');
+    play.onclick = () => showGame(game);
+    edit.onclick = () => { showGame(game); startEdit(); };
+    remove.onclick = () => {
+      if (!confirm('Delete "' + game.title + '"?')) return;
+      games = games.filter(g => g !== game);
+      save('games', games);
+      listGames();
+    };
+    li.append(play, edit, remove);
+    return li;
+  }));
+}
+function showGame(game) {
+  closeArcade();
+  closeMenu();
+  stopPong();
+  current = game;
+  const frame = document.createElement('iframe');
+  // Sandboxed without same-origin, and no network, so game code cannot reach the API key or saved data.
+  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">' + game.html;
+  $('arcade').append(frame);
+  $('arcade').hidden = false;
+}
+function closeArcade() {
+  const frame = document.querySelector('#arcade iframe');
+  if (frame) frame.remove();
+  $('arcade').hidden = true;
+  current = null;
+  return 'Game closed.';
+}
+$('arcadeclose').onclick = () => {
+  if (editing) {
+    editing = null;
+    if (recorder && recorder.state === 'recording') { recorder.cancelled = true; recorder.stop(); }
+    else if (working) stopTalking();
+  }
+  closeArcade();
+};
+function startEdit() {
+  if (recorder && recorder.state === 'recording') return recorder.stop();
+  if (player || working) stopTalking();
+  unlockAudio();
+  editing = current;
+  record(true).then(() => { if (editing) status('Say what to change, or tap Edit to send.'); });
+}
+$('arcadeedit').onclick = startEdit;
+
+const GAME_RULES = 'Write a small, complete, playable game as one HTML file with inline CSS and JavaScript. No external files, links or network requests, and no browser storage. Touch controls only, large targets, fits any screen size without scrolling, shows a score and a restart button. Use original characters and names. Reply with only the HTML.';
+async function writeGame(messages) {
+  const data = await (await call('/chat/completions', { model: $('llm').value, messages: [{ role: 'system', content: GAME_RULES }, ...messages] })).json();
+  const html = data.choices[0].message.content.replace(/^[\s\S]*?```(?:html)?\s*|```[\s\S]*$/g, '');
+  return /<(html|canvas|body|script)/i.test(html) ? html : null;
+}
+async function makeGame(idea) {
+  status('Building your game. This can take a minute.');
+  const html = await writeGame([{ role: 'user', content: idea }]);
+  if (!html) return 'The model did not return a working game.';
+  const game = { id: Date.now(), title: idea.slice(0, 60), html };
+  games.unshift(game);
+  save('games', games);
+  showGame(game);
+  return 'The game is on screen and saved in the menu.';
+}
+async function changeGame(game, request) {
+  status('Changing the game. This can take a minute.');
+  const html = await writeGame([
+    { role: 'user', content: 'Here is my game:\n' + game.html + '\n\nChange it like this, keep everything else, and reply with the whole updated file: ' + request }
+  ]);
+  if (!html) return status('That edit did not work, so the game is unchanged.');
+  game.html = html;
+  save('games', games);
+  if (current === game) showGame(game);
+  status('Updated.');
+}
+
 const fn = (name, description, props, required) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties: props, required } } });
 const str = { type: 'string' }, num = { type: 'integer' };
 const myTools = [
   fn('set_alarm', 'Set an alarm at a local clock time.', { time: { type: 'string', description: '24 hour HH:MM' }, date: { type: 'string', description: 'YYYY-MM-DD, leave empty for the next time it comes around' }, label: str, daily: { type: 'boolean' } }, ['time']),
-  fn('set_reminder', 'Remind the user of something, spoken aloud. Give either in_minutes or time. For a time without am or pm, use whichever comes next.', { text: { type: 'string', description: 'What to remind them of, e.g. call Mom' }, time: { type: 'string', description: '24 hour HH:MM' }, date: { type: 'string', description: 'YYYY-MM-DD, leave empty for the next time it comes around' }, in_minutes: { type: 'number' }, daily: { type: 'boolean' } }, ['text']),
-  fn('delete_alarm', 'Delete an alarm or reminder by its number.', { number: num }, ['number']),
+  fn('delete_alarm', 'Delete an alarm by its number.', { number: num }, ['number']),
+  fn('show_game', 'Show a live football score card for this week. Use for any question about a football game or score.', { team: { type: 'string', description: 'School or team name, such as Michigan or Seahawks' }, league: { type: 'string', enum: ['nfl', 'college'] } }, ['team']),
+  fn('hide_game', 'Close the football score card.', {}, []),
+  fn('ping_pong', 'Start or stop an on-screen ping pong game against the user.', { action: { type: 'string', enum: ['start', 'stop'] } }, ['action']),
+  fn('make_game', 'Invent and build a new playable game on screen when the user asks for one, other than ping pong.', { idea: { type: 'string', description: 'What the game should be' } }, ['idea']),
+  fn('close_game', 'Close the invented game.', {}, []),
   fn('get_weather', 'Current weather and 4 day forecast. Leave city empty for home.', { city: str }, []),
   fn('add_memory', 'Save a lasting fact when the user asks you to remember it.', { text: str }, ['text']),
   fn('edit_memory', 'Replace a saved memory by its number.', { number: num, text: str }, ['number', 'text']),
   fn('delete_memory', 'Delete a saved memory by its number.', { number: num }, ['number'])
 ];
 async function runTool(name, a) {
+  if (name === 'hide_game') return hideGame();
+  if (name === 'show_game') {
+    const found = await findGame(a.team, a.league);
+    if (!found) return 'No game this week was found for ' + a.team;
+    watching = found;
+    return updateGame();
+  }
+  if (name === 'ping_pong') return a.action === 'stop' ? stopPong() : startPong();
+  if (name === 'make_game') return makeGame(a.idea);
+  if (name === 'close_game') return closeArcade();
   if (name === 'get_weather') return getWeather(a.city);
-  if (name === 'set_alarm' || name === 'set_reminder') {
-    const remind = name === 'set_reminder';
-    let at;
-    if (remind && a.in_minutes > 0) at = Date.now() + a.in_minutes * 60000;
-    else {
-      const [h, m] = String(a.time).split(':').map(Number);
-      const d = a.date ? new Date(a.date + 'T00:00') : new Date();
-      d.setHours(h, m, 0, 0);
-      at = d.getTime();
-      if (!a.date && at <= Date.now()) at = nextDay(at);
-    }
+  if (name === 'set_alarm') {
+    const [h, m] = a.time.split(':').map(Number);
+    const d = a.date ? new Date(a.date + 'T00:00') : new Date();
+    d.setHours(h, m, 0, 0);
+    let at = d.getTime();
+    if (!a.date && at <= Date.now()) at = nextDay(at);
     if (!(at > Date.now())) return 'That time is invalid or already past.';
-    alarms.push({ at, label: (remind ? a.text : a.label) || '', daily: !!a.daily, remind });
+    alarms.push({ at, label: a.label || '', daily: !!a.daily });
     alarms.sort((x, y) => x.at - y.at);
     saveAlarms();
     return 'Done. Alarms are now: ' + alarmNumbers();
@@ -645,22 +1057,104 @@ async function runTool(name, a) {
   return 'Done. Memories are now: ' + (memory.map((m, i) => (i + 1) + '. ' + m).join(' ') || 'none');
 }
 
+async function readStream(res, onText) {
+  const reader = res.body.getReader(), decoder = new TextDecoder();
+  const msg = { role: 'assistant', content: '', tool_calls: [], annotations: [] };
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+      const json = JSON.parse(line.slice(5));
+      if (json.error) throw new Error(json.error.message);
+      const d = json.choices && json.choices[0] && json.choices[0].delta;
+      if (!d) continue;
+      if (d.content) { msg.content += d.content; onText(d.content); }
+      msg.annotations.push(...(d.annotations || []));
+      for (const part of d.tool_calls || []) {
+        const t = msg.tool_calls[part.index] || (msg.tool_calls[part.index] = { id: '', type: 'function', function: { name: '', arguments: '' } });
+        const f = part.function || {};
+        if (part.id) t.id = part.id;
+        if (f.name) t.function.name = f.name;
+        if (f.arguments) t.function.arguments += f.arguments;
+      }
+    }
+  }
+  msg.tool_calls = msg.tool_calls.filter(Boolean);
+  return msg;
+}
+
+// Turns each finished sentence into speech right away and plays them back to back.
+function speaker(mine) {
+  const sources = new Set();
+  const handle = { stop: () => sources.forEach(src => src.stop()) };
+  let text = '', at = 0, chain = Promise.resolve(), complete = false, pending = 0;
+  function check() {
+    if (!complete || pending || sources.size || player !== handle) return;
+    player = null;
+    mode = 'idle';
+    $('talk').textContent = 'Tap to talk';
+    if ($('follow').checked && !alarm && !ringing && !pong && $('arcade').hidden) record(true);
+  }
+  function say(sentence) {
+    if (!sentence.trim() || mine !== turn) return;
+    pending++;
+    const audio = call('/audio/speech', { model: $('tts').value, voice: $('voice').value, input: sentence.trim(), response_format: 'mp3' }).then(r => r.arrayBuffer());
+    audio.catch(() => {});
+    chain = chain.then(async () => {
+      const data = await audio;
+      const src = ctx.createBufferSource();
+      src.buffer = await new Promise((ok, no) => ctx.decodeAudioData(data, ok, no));
+      pending--;
+      if (mine !== turn) return;
+      if (player !== handle) { analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.connect(ctx.destination); player = handle; }
+      src.connect(analyser);
+      src.onended = () => { sources.delete(src); check(); };
+      sources.add(src);
+      at = Math.max(at, ctx.currentTime);
+      src.start(at);
+      at += src.buffer.duration;
+      mode = 'speak';
+      status('');
+    });
+    chain.catch(() => {});
+  }
+  return {
+    feed(piece) {
+      text += piece;
+      let cut;
+      while ((cut = /^[\s\S]{15,}?[.!?]["”’]?\s/.exec(text))) { say(cut[0]); text = text.slice(cut[0].length); }
+    },
+    async finish() {
+      say(text);
+      text = '';
+      await chain;
+      complete = true;
+      check();
+    }
+  };
+}
+
 async function think(onText) {
-  const system = 'You are a friendly, sharp home voice assistant. Your words are read aloud, so use plain speech with no markdown, lists, links or emoji. Answer first, usually in one to three sentences. If you do not know something, say so. Only say you saved or changed a memory after the tool call succeeds. The local date and time is ' + new Date().toString() + '.' + timeStatus() + ' Alarms and reminders: ' + alarmNumbers() + '.' +
+  const system = 'You are a friendly, sharp home voice assistant. Your words are read aloud, so use plain speech with no markdown, lists, links or emoji. Answer first, usually in one to three sentences. If you do not know something, say so. Only say you saved or changed a memory after the tool call succeeds. The local date and time is ' + new Date().toString() + '.' + timeStatus() + ' Alarms: ' + alarmNumbers() + '.' +
     ' Saved memories: ' + (memory.map((m, i) => (i + 1) + '. ' + m).join(' ') || 'none');
   const persona = $('persona').value.trim();
   const messages = [{ role: 'system', content: system + (persona ? '\nThe owner’s instructions for your personality and style, which take priority over the defaults above: ' + persona : '') }, ...history.slice(-20)];
   const tools = [...myTools, ...($('web').checked ? [{ type: 'openrouter:web_search', parameters: { max_results: 3 } }] : [])];
   const notes = [];
-  const picked = lists.llm.find(m => m.id === $('llm').value);
-  const hasPhoto = messages.some(m => Array.isArray(m.content));
-  const model = hasPhoto && picked && !picked.vision ? 'openrouter/auto' : $('llm').value;
-  let said = '';
+  let spoken = '';
   for (let round = 0; round < 5; round++) {
-    const msg = await streamChat({ model, messages, tools }, notes, text => { said += text; onText(text); });
-    if (!msg.tool_calls) return { content: said.trim(), notes };
-    if (said && !/\s$/.test(said)) { said += ' '; onText(' '); }
-    messages.push(msg);
+    const res = await call('/chat/completions', { model: $('llm').value, messages, tools, stream: true });
+    const msg = await readStream(res, onText);
+    spoken += msg.content;
+    notes.push(...(msg.annotations || []));
+    if (!msg.tool_calls || !msg.tool_calls.length) return { choices: [{ message: { content: spoken, annotations: notes } }] };
+    if (msg.content) { onText(' '); spoken += ' '; }
+    messages.push({ role: 'assistant', content: msg.content || null, tool_calls: msg.tool_calls });
     for (const t of msg.tool_calls) {
       let result;
       try { result = await runTool(t.function.name, JSON.parse(t.function.arguments || '{}')); }
@@ -671,229 +1165,51 @@ async function think(onText) {
   throw new Error('The model kept calling tools. Try another brain model.');
 }
 
-async function streamChat(body, notes, onText) {
-  const reader = (await call('/chat/completions', { ...body, stream: true })).body.getReader();
-  const decoder = new TextDecoder(), calls = [], reasoning = [];
-  let buffer = '', content = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    buffer += done ? '\n' : decoder.decode(value, { stream: true });
-    const lines = buffer.split('\n');
-    buffer = lines.pop();
-    for (const line of lines) {
-      if (!line.startsWith('data:')) continue;
-      const data = line.slice(5).trim();
-      if (data === '[DONE]') continue;
-      const j = JSON.parse(data);
-      if (j.error) throw new Error(j.error.message || 'The reply was interrupted.');
-      const choice = (j.choices || [])[0];
-      if (!choice) continue;
-      const delta = choice.delta || {};
-      notes.push(...(delta.annotations || (choice.message || {}).annotations || []));
-      reasoning.push(...(delta.reasoning_details || []));
-      if (delta.content) { content += delta.content; onText(delta.content); }
-      for (const part of delta.tool_calls || []) {
-        const c = calls[part.index || 0] = calls[part.index || 0] || { id: '', type: 'function', function: { name: '', arguments: '' } };
-        const f = part.function || {};
-        if (part.id) c.id = part.id;
-        if (f.name) c.function.name = f.name;
-        c.function.arguments += f.arguments || '';
-      }
-    }
-    if (done) break;
-  }
-  const msg = { role: 'assistant', content };
-  if (calls.length) msg.tool_calls = calls.filter(Boolean);
-  if (reasoning.length) msg.reasoning_details = reasoning;
-  return msg;
-}
-
-const sleep = ms => new Promise(ok => setTimeout(ok, ms));
-
-// Fetches speech for each sentence right away, then plays them in order
-function speaker(mine) {
-  let chain = Promise.resolve();
-  const play = buffer => new Promise(ok => {
-    const src = ctx.createBufferSource(), gain = ctx.createGain();
-    src.buffer = stretch(buffer, speed);
-    gain.gain.value = volume;
-    listen(src);
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.onended = () => { if (player === src) player = null; ok(); };
-    player = src;
-    mode = 'speak';
-    src.start();
-    status('');
-  });
-  return {
-    say(text) {
-      if (mine !== turn || !text.trim()) return;
-      const audio = call('/audio/speech', { model: $('tts').value, voice: $('voice').value, input: text.trim(), response_format: 'mp3' })
-        .then(r => r.arrayBuffer())
-        .then(data => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)));
-      audio.catch(() => {});
-      chain = chain.then(async () => {
-        const buffer = await audio;
-        if (mine === turn) await play(buffer);
-      });
-      chain.catch(() => {});
-    },
-    done: () => chain
-  };
-}
-
-async function takePhoto(mine) {
-  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } } });
-  const video = $('cam');
-  try {
-    video.srcObject = stream;
-    $('cambox').hidden = false;
-    await video.play();
-    for (let n = 5; n > 0; n--) {
-      if (mine !== turn) return null;
-      status('Taking a picture in ' + n);
-      await sleep(1000);
-    }
-    if (mine !== turn) return null;
-    const c = document.createElement('canvas'), scale = Math.min(1, 1024 / video.videoWidth);
-    c.width = video.videoWidth * scale;
-    c.height = video.videoHeight * scale;
-    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.8);
-  } finally {
-    stream.getTracks().forEach(t => t.stop());
-    video.srcObject = null;
-    $('cambox').hidden = true;
-  }
-}
-
-async function announce(text) {
-  clearTimeout(wipe);
-  working = true;
-  mode = 'speak';
-  const mine = ++turn;
-  $('talk').textContent = 'Tap to stop';
-  addLine(text, '');
-  history.push({ role: 'assistant', content: text });
-  status(text);
-  beep();
-  try {
-    await sleep(900);
-    const voice = speaker(mine);
-    voice.say(text);
-    await voice.done();
-  } catch (e) {
-    if (mine === turn) status(text);
-  } finally {
-    if (mine === turn) {
-      working = false;
-      mode = 'idle';
-      $('talk').textContent = 'Tap to talk';
-      wipe = setTimeout(clearConvo, 180000);
-    }
-  }
-}
-setInterval(() => {
-  if (!reminders.length || working || mode !== 'idle' || alarm || ringing) return;
-  if (!ctx || ctx.state !== 'running') return status(reminders[0] + ' (tap anywhere to hear it)');
-  announce(reminders.shift());
-}, 1000);
-
 async function answer(blob) {
   clearTimeout(wipe);
   mode = 'think';
   working = true;
   const mine = ++turn;
-  let followUp = false;
   $('talk').textContent = 'Tap to stop';
   try {
     status('Transcribing');
     const format = ['webm', 'ogg', 'mp4'].find(f => blob.type.includes(f)) || 'webm';
-    const heard = (await (await call('/audio/transcriptions', {
+    const transcript = await (await call('/audio/transcriptions', {
       model: $('stt').value,
       input_audio: { data: await toBase64(blob), format: format === 'mp4' ? 'm4a' : format }
-    })).json()).text.trim();
+    })).json();
+    const heard = transcript.text.trim();
     if (mine !== turn) return;
     if (!heard) return status('I didn’t catch that. Try again.');
-    const plain = heard.toLowerCase().replace(/[^a-z ]/g, '').replace(/ +/g, ' ').trim();
-    if (/^(ok |okay |please )?(stop( stop)*|stop listening|never ?mind|cancel|thats all|goodbye)( please)?$/.test(plain)) {
-      if (alarm) stopTimer();
-      if (ringing) stopRing();
-      return status('');
+    if (editing) {
+      const game = editing;
+      editing = null;
+      return await changeGame(game, heard);
     }
-    const line = addLine(heard, 'you');
-    const userMessage = { role: 'user', content: heard };
-
-    let done = null;
-    if (/\b(open|use|turn on|start) (the |my )?camera\b/i.test(heard)) {
-      const photo = await takePhoto(mine);
-      if (!photo) return;
-      // Keep only the newest photo in the conversation
-      history.forEach(m => { if (Array.isArray(m.content)) m.content = m.content[0].text; });
-      userMessage.content = [
-        { type: 'text', text: heard + ' (The camera just took this picture. If I asked nothing else, tell me what I am holding up.)' },
-        { type: 'image_url', image_url: { url: photo } }
-      ];
-      const img = document.createElement('img');
-      img.src = photo;
-      img.alt = 'Photo from the camera';
-      line.append(img);
-    } else done = command(heard);
-    history.push(userMessage);
+    addLine(heard, 'you');
+    if (/thank|love you|good (job|morning|night)|awesome|great/i.test(heard)) happyUntil = performance.now() + 5000;
+    history.push({ role: 'user', content: heard });
 
     status('Thinking');
     const voice = speaker(mine);
-    let bubble, pending = '', notes = [];
-    const show = text => {
-      bubble = bubble || addLine('', '');
-      bubble.textContent += text;
-    };
-    let reply = done;
-    if (done) {
-      show(done);
-      voice.say(done);
-    } else {
-      const result = await think(text => {
-        if (mine !== turn) return;
-        show(text);
-        pending += text;
-        // Send each finished sentence to the voice while the rest is still arriving
-        const ends = /[.!?…]["')\]]*\s/g;
-        let m;
-        while ((m = ends.exec(pending))) {
-          const cut = m.index + m[0].length;
-          if (cut < 20) continue;
-          voice.say(pending.slice(0, cut));
-          pending = pending.slice(cut);
-          ends.lastIndex = 0;
-        }
-      });
-      reply = result.content;
-      notes = result.notes;
-      voice.say(pending);
-    }
+    const done = command(heard);
+    const chat = done ? { choices: [{ message: { content: done } }] } : await think(voice.feed);
     if (mine !== turn) return;
+    const reply = chat.choices[0].message.content;
     history.push({ role: 'assistant', content: reply });
-    showSources(notes);
-    await voice.done();
-    if (mine !== turn) return;
-    mode = 'idle';
-    status('');
-    // autoStop is only true when the wake word started this conversation
-    followUp = autoStop && $('follow').checked && !alarm && !ringing;
+    addLine(reply, '');
+    showSources(chat.choices[0].message.annotations);
+
+    if (done) voice.feed(reply);
+    await voice.finish();
   } catch (e) {
     if (mine === turn) status(e.message);
   } finally {
     if (mine === turn) {
       working = false;
-      if (mode !== 'rec') {
-        if (player) { const p = player; player = null; p.stop(); }
-        mode = 'idle';
-        $('talk').textContent = 'Tap to talk';
-      }
+      if (mode === 'think') mode = 'idle';
+      if (mode === 'idle') $('talk').textContent = 'Tap to talk';
       wipe = setTimeout(clearConvo, 180000);
-      if (followUp) record(true);
     }
   }
 }
@@ -1029,6 +1345,7 @@ async function record(auto) {
       $('talk').classList.remove('rec');
       $('talk').textContent = 'Tap to talk';
       if (rec.cancelled) {
+        editing = null;
         status('');
         wipe = setTimeout(clearConvo, 180000);
         return;
@@ -1043,11 +1360,9 @@ async function record(auto) {
       watch = setInterval(() => {
         mic.getFloatTimeDomainData(wave);
         const level = Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length), now = Date.now();
-        const loud = Math.max(0.015, Math.min(0.05, noise * 3));
-        // Skip the wake beep, then use a lower bar once speech has started
-        if (now - started > 350 && level > (heardAt ? loud * 0.6 : loud)) heardAt = now;
-        const quiet = !heardAt && now - started > 7000;
-        if (quiet || (heardAt && now - heardAt > 2200) || now - started > 30000) {
+        if (level > Math.max(0.02, noise * 3)) heardAt = now;
+        const quiet = !heardAt && now - started > 5000;
+        if (quiet || (heardAt && now - heardAt > 1300) || now - started > 15000) {
           rec.cancelled = quiet;
           rec.stop();
         }
