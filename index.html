@@ -14,87 +14,162 @@ body{margin:0;min-height:100vh;background:#10233f;color:#eef4ff;font:18px system
 .you{color:#9fc4ee}
 label{display:block;margin:10px 0}
 input,select{width:100%;box-sizing:border-box;padding:10px;font-size:16px}
-#results{max-height:320px;overflow-y:auto}
-#results button{display:block;width:100%;text-align:left;padding:10px;margin:4px 0;background:#183a66;color:inherit;border:2px solid transparent;border-radius:6px;font:16px system-ui}
+#overlay{position:fixed;inset:0;background:#000a;padding:16px;display:flex;justify-content:center}
+#overlay[hidden]{display:none}
+#picker{width:100%;max-width:600px;background:#10233f;border:2px solid #4cc3ff;border-radius:10px;padding:14px;overflow-y:auto;box-sizing:border-box}
+#picker button{background:#183a66;color:inherit;border:2px solid transparent;border-radius:6px;padding:10px;font:16px system-ui}
+#results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:4px 0}
 #results button[aria-pressed=true]{border-color:#4cc3ff}
+#results small{display:block;color:#9fc4ee;overflow-wrap:anywhere}
+#results span:last-child{text-align:right;white-space:nowrap}
 #status{min-height:1.4em;text-align:center}
+body{background:radial-gradient(circle at 50% 0,#1d3f73,#0a1428 70%) fixed}
+#clock{font-size:clamp(64px,20vw,150px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+#date{color:#9fc4ee;margin-top:-12px}
+#wave{width:100%;max-width:700px;height:140px;flex:none}
+#talk{width:auto;aspect-ratio:auto;border-radius:40px;border-width:3px;padding:18px 52px;margin:0;font-size:22px}
+#log p{background:#ffffff12;border-radius:16px;padding:12px 16px;margin:8px 0}
+#log p.you{background:#4cc3ff22;margin-left:15%}
+.tool{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#ffffff12;border-radius:16px;padding:10px 14px}
+.tool b{font-size:32px;min-width:5ch;font-variant-numeric:tabular-nums}
+.tool input{width:80px}
+.tool button{background:#183a66;color:inherit;border:2px solid #4cc3ff;border-radius:20px;padding:8px 16px;font:16px system-ui}
+.tool[hidden]{display:none}
+#sources{position:fixed;top:0;right:0;bottom:0;width:240px;overflow-y:auto;box-sizing:border-box;padding:14px;background:#0d1d38;border-left:2px solid #4cc3ff}
+#sources[hidden]{display:none}
+#sources h2{font-size:18px;margin:0 0 8px}
+#sources ol{padding-left:20px}
+#sources a{color:#8fd6ff;overflow-wrap:anywhere;line-height:1.4}
+#sources li{margin-bottom:10px}
+body.cited{padding-right:264px}
+@media (max-width:700px){#sources{position:static;width:100%;max-width:600px;border:2px solid #4cc3ff;border-radius:16px}body.cited{padding-right:24px}}
 </style>
 </head>
 <body>
+<div id="clock"></div>
+<div id="date"></div>
+<div class="tool" id="tbox" hidden>Timer <b id="left">0:00</b><button id="tstop">Cancel</button></div>
+<div class="tool" id="swbox" hidden>Stopwatch <b id="sw">0:00.0</b><button id="sgo">Start</button><button id="sreset">Reset</button></div>
+<canvas id="wave" aria-hidden="true"></canvas>
 <button id="talk">Tap to talk</button>
+<div class="tool"><select id="name" aria-label="Call name" style="width:auto">
+<option value="hey_jarvis_v0.1">Hey Jarvis</option>
+<option value="alexa_v0.1">Alexa</option>
+<option value="hey_mycroft_v0.1">Hey Mycroft</option>
+<option value="hey_rhasspy_v0.1">Hey Rhasspy</option>
+</select><button id="wake">Turn on wake word</button></div>
 <div id="status" role="status"></div>
+<div class="tool" id="albox" hidden><span id="allist"></span><button id="alstop" hidden>Stop alarm</button></div>
+<div class="tool" id="wx" hidden><span id="wxtext"></span><a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#9fc4ee;font-size:13px">Weather by Open-Meteo</a></div>
 <div id="log"></div>
+<aside id="sources" hidden><h2>Sources</h2><ol id="srclist"></ol></aside>
 <details id="settings">
 <summary>Settings</summary>
+<label>Home city<input id="city" placeholder="e.g. Portland"></label>
+<div>Memory<ul id="memlist"></ul></div>
+<label><input id="web" type="checkbox" style="width:auto"> Let it search the web (costs extra)</label>
 <label>OpenRouter API key<input id="key" type="password"></label>
 <label>Brain model<input id="llm" value="openrouter/auto" readonly></label>
-<label>Search models<input id="q" type="search" placeholder="Name or company, e.g. claude" autocomplete="off"></label>
-<label><input id="free" type="checkbox" style="width:auto"> Free models only</label>
-<div id="count"></div>
-<div id="results"></div>
-<label>Transcription model<input id="stt" value="openai/whisper-1"></label>
-<label>Voice model<select id="tts"></select></label>
+<label>Transcription model<input id="stt" value="openai/whisper-1" readonly></label>
+<label>Voice model<input id="tts" readonly placeholder="Tap to choose"></label>
 <label>Voice<select id="voice"></select></label>
 </details>
+<div id="overlay" hidden><div id="picker">
+<button id="close">Close</button>
+<input id="q" type="text" placeholder="Search by name or provider...">
+<div id="brainOnly">
+<label>Max $ / 1M tokens: <span id="pval">Any</span><input id="price" type="range" min="0" max="60" step="1" value="60"></label>
+<label><input id="vision" type="checkbox" style="width:auto"> Vision-capable only</label>
+</div>
+<div id="results"></div>
+<div id="empty" hidden>No models match those filters.</div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const API = 'https://openrouter.ai/api/v1';
 const history = [];
-let recorder, ctx, models = [];
+let analyser, player, mode = 'idle';
+let recorder, ctx, target = 'llm';
+const lists = { llm: [], stt: [], tts: [] };
 
 const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const status = t => $('status').textContent = t;
 
-for (const id of ['key', 'llm', 'stt']) {
+for (const id of ['key', 'llm', 'stt', 'tts', 'city']) {
   if (load(id)) $(id).value = load(id);
   $(id).onchange = () => save(id, $(id).value.trim());
 }
 if (!$('key').value) { $('settings').open = true; status('Add your API key in Settings.'); }
 
 function fillVoices() {
-  const m = models.find(x => x.id === $('tts').value);
+  const m = lists.tts.find(x => x.id === $('tts').value);
   const voices = (m && m.supported_voices) || ['alloy'];
   $('voice').replaceChildren(...voices.map(v => new Option(v, v)));
   if (voices.includes(load('voice'))) $('voice').value = load('voice');
 }
-$('tts').onchange = () => { save('tts', $('tts').value); fillVoices(); };
 $('voice').onchange = () => save('voice', $('voice').value);
 
-fetch(API + '/models?output_modalities=speech').then(r => r.json()).then(j => {
-  models = j.data;
-  $('tts').replaceChildren(...models.map(m => new Option(m.name, m.id)));
-  if (models.some(m => m.id === load('tts'))) $('tts').value = load('tts');
-  fillVoices();
-}).catch(() => status('Could not load voices. Check Wi-Fi and reload.'));
 
-let llms = [];
-const perM = p => '$' + (p * 1e6).toFixed(2);
+function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
 
 function showModels() {
-  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = llms.filter(m => {
-    const text = (m.name + ' ' + m.id).toLowerCase();
-    const free = +m.pricing.prompt === 0 && +m.pricing.completion === 0;
-    return words.every(w => text.includes(w)) && (!$('free').checked || free);
-  });
-  $('count').textContent = hits.length + ' models' + (hits.length > 40 ? ', showing 40' : '');
-  $('results').replaceChildren(...hits.slice(0, 40).map(m => {
-    const b = document.createElement('button');
-    const { prompt, completion } = m.pricing;
-    const price = +prompt < 0 ? 'price varies' : +prompt === 0 && +completion === 0 ? 'free' : perM(prompt) + ' in, ' + perM(completion) + ' out per million tokens';
-    b.textContent = m.name + ' (' + price + ')';
-    b.setAttribute('aria-pressed', m.id === $('llm').value);
-    b.onclick = () => { $('llm').value = m.id; save('llm', m.id); showModels(); };
+  const q = $('q').value.trim().toLowerCase();
+  const max = +$('price').value;
+  $('pval').textContent = max >= 60 ? 'Any' : '$' + max;
+  const brain = target === 'llm';
+  $('brainOnly').hidden = !brain;
+  const hits = lists[target].filter(m =>
+    (!q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q)) &&
+    (!brain || ((max >= 60 || m.in <= max) && (!$('vision').checked || m.vision))));
+  $('empty').hidden = hits.length > 0;
+  $('results').replaceChildren(...hits.slice(0, 200).map(m => {
+    const b = el('button', '');
+    const left = el('span', m.name + (m.vision ? ' · vision' : '') + (m.thinks ? ' · thinking' : ''));
+    left.append(el('small', m.id));
+    const price = !brain ? '' : m.in < 0 ? 'Varies' : m.in === 0 && m.out === 0 ? 'Free' : '$' + m.in.toFixed(2) + ' / $' + m.out.toFixed(2);
+    const right = el('span', price);
+    right.append(el('small', m.ctx ? (m.ctx / 1000).toFixed(0) + 'k ctx' : ''));
+    b.append(left, right);
+    b.setAttribute('aria-pressed', m.id === $(target).value);
+    b.onclick = () => { $(target).value = m.id; save(target, m.id); if (target === 'tts') fillVoices(); $('overlay').hidden = true; };
     return b;
   }));
 }
-$('q').oninput = $('free').onchange = showModels;
 
-fetch(API + '/models').then(r => r.json()).then(j => {
-  llms = j.data.sort((a, b) => b.created - a.created);
-  showModels();
-}).catch(() => $('count').textContent = 'Could not load models. Reload to try again.');
+for (const id of ['llm', 'stt', 'tts']) {
+  $(id).onclick = () => {
+    target = id;
+    $('q').value = ''; $('price').value = 60; $('vision').checked = false;
+    $('overlay').hidden = false;
+    showModels();
+    $('q').focus();
+  };
+}
+$('close').onclick = () => $('overlay').hidden = true;
+$('overlay').onclick = e => { if (e.target === $('overlay')) $('overlay').hidden = true; };
+$('q').oninput = $('price').oninput = $('vision').onchange = showModels;
+
+for (const [id, query] of [['llm', ''], ['stt', '?output_modalities=transcription'], ['tts', '?output_modalities=speech']]) {
+  fetch(API + '/models' + query).then(r => r.json()).then(j => {
+    lists[id] = j.data.filter(m => !/:batch$/i.test(m.id)).map(m => ({
+      id: m.id,
+      name: m.name || m.id,
+      ctx: m.context_length || 0,
+      in: parseFloat((m.pricing || {}).prompt || 0) * 1e6,
+      out: parseFloat((m.pricing || {}).completion || 0) * 1e6,
+      vision: !!m.architecture && (m.architecture.input_modalities || []).includes('image'),
+      thinks: !!m.reasoning || (m.supported_parameters || []).includes('reasoning'),
+      supported_voices: m.supported_voices
+    })).sort((a, b) => id === 'llm' ? a.in - b.in : a.name.localeCompare(b.name));
+    if (id === 'tts') {
+      if (!$('tts').value && lists.tts.length) $('tts').value = lists.tts[0].id;
+      fillVoices();
+    }
+    if (!$('overlay').hidden) showModels();
+  }).catch(() => status('Could not load models. Check Wi-Fi and reload.'));
+}
 
 async function call(path, body) {
   const r = await fetch(API + path, {
@@ -120,7 +195,286 @@ const toBase64 = blob => new Promise((ok, no) => {
   f.readAsDataURL(blob);
 });
 
+function tick() {
+  const now = new Date();
+  $('clock').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+}
+tick();
+setInterval(tick, 1000);
+
+const canvas = $('wave'), g = canvas.getContext('2d'), samples = new Uint8Array(1024);
+function draw(t) {
+  requestAnimationFrame(draw);
+  const w = canvas.width = canvas.clientWidth, h = canvas.height = canvas.clientHeight;
+  g.strokeStyle = g.fillStyle = mode === 'rec' ? '#ff7d95' : '#4cc3ff';
+  g.lineWidth = 3;
+  if (mode === 'think') {
+    const base = h * 0.3 + Math.sin(t / 450) * h * 0.04;
+    for (let layer = 0; layer < 3; layer++) {
+      g.globalAlpha = 0.3 + layer * 0.25;
+      g.beginPath();
+      for (let a = 0; a < Math.PI * 2; a += 0.05) {
+        const r = base * (1 - layer * 0.18) + Math.sin(a * 3 + t / 320 + layer * 2) * 6 + Math.sin(a * 2 - t / 510) * 4;
+        g.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r);
+      }
+      g.closePath();
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    return;
+  }
+  const live = (mode === 'rec' || mode === 'speak') && analyser;
+  if (live) analyser.getByteTimeDomainData(samples);
+  g.beginPath();
+  for (let x = 0; x <= w; x += 3) {
+    const y = live ? (samples[Math.floor(x / w * 1023)] - 128) / 128 * h * 1.2 : Math.sin(x / 40 + t / 700) * 5;
+    g.lineTo(x, h / 2 + Math.max(-h / 2, Math.min(h / 2, y)));
+  }
+  g.stroke();
+}
+requestAnimationFrame(draw);
+
+function listen(node) {
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  node.connect(analyser);
+}
+
+$('web').checked = load('web') === '1';
+$('web').onchange = () => save('web', $('web').checked ? '1' : '0');
+
+let end = 0, alarm = 0, swStart = 0, swTotal = 0;
+const clockText = s => (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+function unlockAudio() { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); }
+function beep() {
+  for (let i = 0; i < 3; i++) {
+    const o = ctx.createOscillator();
+    o.frequency.value = 880;
+    o.connect(ctx.destination);
+    o.start(ctx.currentTime + i * 0.3);
+    o.stop(ctx.currentTime + i * 0.3 + 0.18);
+  }
+}
+function stopTimer() {
+  clearInterval(alarm);
+  end = alarm = 0;
+  $('left').textContent = '0:00';
+  $('tstop').textContent = 'Cancel';
+  $('tbox').hidden = true;
+}
+function startTimer(seconds) {
+  if (!(seconds > 0)) return;
+  unlockAudio();
+  stopTimer();
+  end = Date.now() + seconds * 1000;
+  $('left').textContent = clockText(Math.ceil(seconds));
+  $('tbox').hidden = false;
+}
+const swRunning = () => swStart > 0;
+function stopwatch(run) {
+  if (run) $('swbox').hidden = false;
+  if (run && !swRunning()) swStart = Date.now();
+  if (!run && swRunning()) { swTotal += Date.now() - swStart; swStart = 0; }
+  $('sgo').textContent = run ? 'Stop' : 'Start';
+}
+function resetStopwatch() { stopwatch(false); swTotal = 0; $('swbox').hidden = true; }
+function timeStatus() {
+  const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const sw = (swTotal + (swRunning() ? Date.now() - swStart : 0)) / 1000;
+  return (end ? (left ? ' The timer has ' + clockText(left) + ' left.' : ' The timer has finished and the alarm is ringing.') : ' No timer is set.') +
+    (sw ? ' The stopwatch reads ' + clockText(sw) + (swRunning() ? ' and is running.' : ' and is stopped.') : ' The stopwatch is not in use.');
+}
+
+setInterval(() => {
+  const sw = (swTotal + (swRunning() ? Date.now() - swStart : 0)) / 1000;
+  $('sw').textContent = clockText(sw) + '.' + Math.floor(sw * 10 % 10);
+  if (!end) return;
+  const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  $('left').textContent = clockText(left);
+  if (!left && !alarm) {
+    beep();
+    alarm = setInterval(beep, 1500);
+    $('tstop').textContent = 'Stop alarm';
+    status('Time is up.');
+  }
+}, 100);
+
+$('tstop').onclick = stopTimer;
+$('sgo').onclick = () => stopwatch(!swRunning());
+$('sreset').onclick = resetStopwatch;
+
+const numbers = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, 'forty five': 45, sixty: 60 };
+function command(said) {
+  const q = said.toLowerCase().replace(/-/g, ' ');
+  if (/stop ?watch/.test(q)) {
+    if (/reset|clear/.test(q)) { resetStopwatch(); return 'Stopwatch reset.'; }
+    if (/stop(?! ?watch)|pause/.test(q)) { stopwatch(false); return 'Stopwatch stopped at ' + Math.round(swTotal / 1000) + ' seconds.'; }
+    if (/start|begin/.test(q)) { stopwatch(true); return 'Stopwatch started.'; }
+  }
+  if (ringing && /(stop|off|cancel).*alarm|alarm.*(stop|off)/.test(q)) { stopRing(); return 'Alarm stopped.'; }
+  if (/(cancel|stop).*timer/.test(q) || (alarm && /(cancel|stop).*alarm/.test(q))) { stopTimer(); return 'Timer cancelled.'; }
+  if (!/timer/.test(q)) return null;
+  const found = [...q.matchAll(/(\d+(?:\.\d+)?|forty five|\b(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|sixty)\b) (hour|minute|second)/g)];
+  if (!found.length) return null;
+  const seconds = found.reduce((sum, [, n, unit]) => sum + (numbers[n] || Number(n)) * { hour: 3600, minute: 60, second: 1 }[unit], 0);
+  startTimer(seconds);
+  return 'Timer set for ' + found.map(([, n, unit]) => n + ' ' + unit + ((numbers[n] || Number(n)) === 1 ? '' : 's')).join(' and ') + '.';
+}
+
+let wipe = 0;
+function showSources(notes) {
+  const seen = new Map();
+  for (const n of notes || []) {
+    const c = n.url_citation;
+    if (c && /^https?:/.test(c.url)) seen.set(c.url, c.title || c.url);
+  }
+  $('srclist').replaceChildren(...[...seen].map(([url, title]) => {
+    const li = document.createElement('li'), a = el('a', title);
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    li.append(a);
+    return li;
+  }));
+  $('sources').hidden = !seen.size;
+  document.body.classList.toggle('cited', seen.size > 0);
+}
+function clearConvo() {
+  history.length = 0;
+  $('log').replaceChildren();
+  showSources();
+  $('wx').hidden = true;
+  status('');
+}
+
+let memory = [];
+try { memory = JSON.parse(load('memory')) || []; } catch {}
+function saveMemory() {
+  save('memory', JSON.stringify(memory));
+  $('memlist').replaceChildren(...memory.map((m, i) => {
+    const li = el('li', m + ' '), b = el('button', 'Delete');
+    b.onclick = () => { memory.splice(i, 1); saveMemory(); };
+    li.append(b);
+    return li;
+  }));
+}
+saveMemory();
+
+const sky = c => c === 0 ? 'clear' : c <= 3 ? 'cloudy' : c <= 48 ? 'foggy' : c <= 57 ? 'drizzle' : c <= 67 ? 'rain' : c <= 77 ? 'snow' : c <= 82 ? 'showers' : c <= 86 ? 'snow showers' : 'thunderstorms';
+async function getWeather(place) {
+  const name = (place || $('city').value).split(',')[0].trim();
+  if (!name) return 'No city known. Ask which city, or tell them to set Home city in Settings.';
+  const geo = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(name))).json();
+  const spot = geo.results && geo.results[0];
+  if (!spot) return 'No place found called ' + name;
+  const w = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + spot.latitude + '&longitude=' + spot.longitude +
+    '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto')).json();
+  const where = [spot.name, spot.admin1, spot.country_code].filter(Boolean).join(', ');
+  const days = w.daily.time.map((date, i) => ({ date, sky: sky(w.daily.weather_code[i]), high: w.daily.temperature_2m_max[i], low: w.daily.temperature_2m_min[i], rainChance: w.daily.precipitation_probability_max[i] }));
+  $('wxtext').textContent = where + ': ' + Math.round(w.current.temperature_2m) + '°F, ' + sky(w.current.weather_code) + '. High ' + Math.round(days[0].high) + '°, low ' + Math.round(days[0].low) + '°.';
+  $('wx').hidden = false;
+  return JSON.stringify({ where, now: { tempF: w.current.temperature_2m, feelsF: w.current.apparent_temperature, sky: sky(w.current.weather_code), windMph: w.current.wind_speed_10m }, days });
+}
+
+let alarms = [], ringing = 0;
+try { alarms = JSON.parse(load('alarms')) || []; } catch {}
+const alarmText = a => new Date(a.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + (a.daily ? ' daily' : '') + (a.label ? ' (' + a.label + ')' : '');
+const alarmNumbers = () => alarms.map((a, i) => (i + 1) + '. ' + alarmText(a)).join('; ') || 'none';
+function saveAlarms() {
+  save('alarms', JSON.stringify(alarms));
+  $('allist').textContent = alarms.length ? 'Alarms: ' + alarms.map(alarmText).join(', ') : 'Alarm ringing';
+  $('albox').hidden = !alarms.length && !ringing;
+  $('alstop').hidden = !ringing;
+}
+function nextDay(at) { const d = new Date(at); d.setDate(d.getDate() + 1); return d.getTime(); }
+function stopRing() { clearInterval(ringing); ringing = 0; status(''); saveAlarms(); }
+function ring(a) {
+  status('Alarm: ' + (a.label || alarmText(a)));
+  if (ringing) return;
+  const sound = () => { if (ctx) beep(); };
+  sound();
+  ringing = setInterval(sound, 1500);
+}
+setInterval(() => {
+  const now = Date.now(), due = alarms.filter(a => a.at <= now);
+  if (!due.length) return;
+  alarms = alarms.filter(a => a.at > now || a.daily);
+  for (const a of due) {
+    if (now - a.at < 300000) ring(a);
+    while (a.daily && a.at <= now) a.at = nextDay(a.at);
+  }
+  saveAlarms();
+}, 1000);
+saveAlarms();
+$('alstop').onclick = stopRing;
+if (alarms.length) status('Tap anywhere once so alarms can make sound.');
+document.addEventListener('click', unlockAudio, { once: true });
+
+const fn = (name, description, props, required) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties: props, required } } });
+const str = { type: 'string' }, num = { type: 'integer' };
+const myTools = [
+  fn('set_alarm', 'Set an alarm at a local clock time.', { time: { type: 'string', description: '24 hour HH:MM' }, date: { type: 'string', description: 'YYYY-MM-DD, leave empty for the next time it comes around' }, label: str, daily: { type: 'boolean' } }, ['time']),
+  fn('delete_alarm', 'Delete an alarm by its number.', { number: num }, ['number']),
+  fn('get_weather', 'Current weather and 4 day forecast. Leave city empty for home.', { city: str }, []),
+  fn('add_memory', 'Save a lasting fact when the user asks you to remember it.', { text: str }, ['text']),
+  fn('edit_memory', 'Replace a saved memory by its number.', { number: num, text: str }, ['number', 'text']),
+  fn('delete_memory', 'Delete a saved memory by its number.', { number: num }, ['number'])
+];
+async function runTool(name, a) {
+  if (name === 'get_weather') return getWeather(a.city);
+  if (name === 'set_alarm') {
+    const [h, m] = a.time.split(':').map(Number);
+    const d = a.date ? new Date(a.date + 'T00:00') : new Date();
+    d.setHours(h, m, 0, 0);
+    let at = d.getTime();
+    if (!a.date && at <= Date.now()) at = nextDay(at);
+    if (!(at > Date.now())) return 'That time is invalid or already past.';
+    alarms.push({ at, label: a.label || '', daily: !!a.daily });
+    alarms.sort((x, y) => x.at - y.at);
+    saveAlarms();
+    return 'Done. Alarms are now: ' + alarmNumbers();
+  }
+  if (name === 'delete_alarm') {
+    if (!alarms[a.number - 1]) return 'No alarm with that number.';
+    alarms.splice(a.number - 1, 1);
+    saveAlarms();
+    return 'Done. Alarms are now: ' + alarmNumbers();
+  }
+  if (name === 'add_memory') memory.push(a.text);
+  else {
+    const i = a.number - 1;
+    if (!memory[i]) return 'No memory with that number.';
+    if (name === 'edit_memory') memory[i] = a.text;
+    else memory.splice(i, 1);
+  }
+  saveMemory();
+  return 'Done. Memories are now: ' + (memory.map((m, i) => (i + 1) + '. ' + m).join(' ') || 'none');
+}
+
+async function think() {
+  const system = 'You are a friendly, sharp home voice assistant. Your words are read aloud, so use plain speech with no markdown, lists, links or emoji. Answer first, usually in one to three sentences. If you do not know something, say so. Only say you saved or changed a memory after the tool call succeeds. The local date and time is ' + new Date().toString() + '.' + timeStatus() + ' Alarms: ' + alarmNumbers() + '.' +
+    ' Saved memories: ' + (memory.map((m, i) => (i + 1) + '. ' + m).join(' ') || 'none');
+  const messages = [{ role: 'system', content: system }, ...history.slice(-20)];
+  const tools = [...myTools, ...($('web').checked ? [{ type: 'openrouter:web_search', parameters: { max_results: 3 } }] : [])];
+  const notes = [];
+  for (let round = 0; round < 5; round++) {
+    const msg = (await (await call('/chat/completions', { model: $('llm').value, messages, tools })).json()).choices[0].message;
+    notes.push(...(msg.annotations || []));
+    if (!msg.tool_calls || !msg.tool_calls.length) return { choices: [{ message: { content: msg.content, annotations: notes } }] };
+    messages.push(msg);
+    for (const t of msg.tool_calls) {
+      let result;
+      try { result = await runTool(t.function.name, JSON.parse(t.function.arguments || '{}')); }
+      catch (e) { result = 'Tool failed: ' + e.message; }
+      messages.push({ role: 'tool', tool_call_id: t.id, content: result });
+    }
+  }
+  throw new Error('The model kept calling tools. Try another brain model.');
+}
+
 async function answer(blob) {
+  clearTimeout(wipe);
+  mode = 'think';
   $('talk').disabled = true;
   try {
     status('Transcribing');
@@ -134,13 +488,12 @@ async function answer(blob) {
     history.push({ role: 'user', content: heard });
 
     status('Thinking');
-    const chat = await (await call('/chat/completions', {
-      model: $('llm').value,
-      messages: [{ role: 'system', content: 'You are a home voice assistant. Answer in one to three short spoken sentences, with no markdown.' }, ...history.slice(-10)]
-    })).json();
+    const done = command(heard);
+    const chat = done ? { choices: [{ message: { content: done } }] } : await think();
     const reply = chat.choices[0].message.content;
     history.push({ role: 'assistant', content: reply });
     addLine(reply, '');
+    showSources(chat.choices[0].message.annotations);
 
     status('Speaking');
     const audio = await (await call('/audio/speech', {
@@ -148,39 +501,168 @@ async function answer(blob) {
     })).arrayBuffer();
     const src = ctx.createBufferSource();
     src.buffer = await new Promise((ok, no) => ctx.decodeAudioData(audio, ok, no));
+    listen(src);
     src.connect(ctx.destination);
+    src.onended = () => { if (player === src) { player = null; if (mode === 'speak') mode = 'idle'; } };
+    player = src;
+    mode = 'speak';
     src.start();
     status('');
   } catch (e) {
     status(e.message);
   } finally {
+    if (mode === 'think') mode = 'idle';
+    wipe = setTimeout(clearConvo, 180000);
     $('talk').disabled = false;
   }
 }
 
+// wake word
+let ww, wwStream, wwBuf, mel, feats, pending = [];
+function resetWake() {
+  wwBuf = new Float32Array(1760);
+  mel = Array.from({ length: 76 }, () => new Float32Array(32).fill(1));
+  feats = [];
+  pending = [];
+}
+async function run(session, data, dims) {
+  const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', data, dims) });
+  return out[session.outputNames[0]].data;
+}
+async function score(chunk) {
+  wwBuf.copyWithin(0, 1280);
+  wwBuf.set(chunk, 480);
+  const m = await run(ww[0], wwBuf.slice(), [1, 1760]);
+  for (let i = 0; i < m.length; i += 32) mel.push(Float32Array.from(m.subarray(i, i + 32), v => v / 10 + 2));
+  mel = mel.slice(-76);
+  const flat = new Float32Array(76 * 32);
+  mel.forEach((row, i) => flat.set(row, i * 32));
+  feats.push(Float32Array.from(await run(ww[1], flat, [1, 76, 32, 1])));
+  feats = feats.slice(-16);
+  if (feats.length < 16) return 0;
+  const x = new Float32Array(16 * 96);
+  feats.forEach((f, i) => x.set(f, i * 96));
+  return (await run(ww[2], x, [1, 16, 96]))[0];
+}
+let autoStop = false, heardAt = 0, startedAt = 0, noise = 0.01, busy = false;
+
+function hear(chunk) {
+  const level = Math.sqrt(chunk.reduce((sum, v) => sum + v * v, 0) / chunk.length) / 32768;
+  if (mode === 'rec' && autoStop) {
+    const now = Date.now();
+    if (level > Math.max(0.015, noise * 3)) heardAt = now;
+    if ((heardAt && now - heardAt > 1300) || (!heardAt && now - startedAt > 5000) || now - startedAt > 15000) {
+      autoStop = false;
+      recorder.stop();
+    }
+  } else if (mode === 'idle') noise = noise * 0.95 + level * 0.05;
+}
+async function drain() {
+  if (busy) return;
+  busy = true;
+  while (pending.length >= 1280) {
+    const chunk = Float32Array.from(pending.splice(0, 1280));
+    hear(chunk);
+    if (mode !== 'idle' || $('talk').disabled) continue;
+    if (await score(chunk) > 0.5) {
+      resetWake();
+      const o = ctx.createOscillator();
+      o.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + 0.12);
+      autoStop = true;
+      heardAt = 0;
+      startedAt = Date.now();
+      await record();
+    }
+  }
+  busy = false;
+}
+
+const callName = () => $('name').selectedOptions[0].text;
+if (load('name')) $('name').value = load('name');
+$('name').onchange = async () => {
+  save('name', $('name').value);
+  if (!wwStream) return;
+  try {
+    ww[2] = await ort.InferenceSession.create($('name').value + '.onnx');
+    resetWake();
+    $('wake').textContent = 'Listening for ' + callName();
+    status('');
+  } catch (e) {
+    status('Could not load ' + callName() + ': ' + (e.message || e));
+  }
+};
+
+$('wake').onclick = async () => {
+  $('wake').disabled = true;
+  try {
+    unlockAudio();
+    status('Loading ' + callName());
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/';
+    ort.env.wasm.numThreads = 1;
+    ww = [];
+    for (const f of ['melspectrogram', 'embedding_model', $('name').value]) ww.push(await ort.InferenceSession.create(f + '.onnx'));
+    resetWake();
+    wwStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const source = ctx.createMediaStreamSource(wwStream), node = ctx.createScriptProcessor(4096, 1, 1), step = ctx.sampleRate / 16000;
+    let pos = 0;
+    node.onaudioprocess = e => {
+      const input = e.inputBuffer.getChannelData(0);
+      for (; pos < input.length - 1; pos += step) {
+        const i = Math.floor(pos), f = pos - i;
+        pending.push((input[i] * (1 - f) + input[i + 1] * f) * 32767);
+      }
+      pos = Math.max(0, pos - input.length);
+      if (pending.length > 32000) pending.splice(0, pending.length - 16000);
+      drain().catch(err => { busy = false; status('Wake word error: ' + err.message); });
+    };
+    source.connect(node);
+    node.connect(ctx.destination);
+    window.wakeNode = node;
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+    $('wake').textContent = 'Listening for ' + callName();
+    status('');
+  } catch (e) {
+    $('wake').disabled = false;
+    status('Wake word didn’t start: ' + (e.message || e));
+  }
+};
+
 $('talk').onclick = async () => {
   if (recorder && recorder.state === 'recording') return recorder.stop();
+  autoStop = false;
+  record();
+};
+
+async function record() {
   try {
+    if (player) player.stop();
+    clearTimeout(wipe);
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume();
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = wwStream || await navigator.mediaDevices.getUserMedia({ audio: true });
     const chunks = [];
     recorder = new MediaRecorder(stream);
     recorder.ondataavailable = e => chunks.push(e.data);
     recorder.onstop = () => {
-      stream.getTracks().forEach(t => t.stop());
+      mode = 'idle';
+      if (stream !== wwStream) stream.getTracks().forEach(t => t.stop());
       $('talk').classList.remove('rec');
       $('talk').textContent = 'Tap to talk';
       answer(new Blob(chunks, { type: recorder.mimeType }));
     };
     recorder.start();
+    listen(ctx.createMediaStreamSource(stream));
+    mode = 'rec';
     $('talk').classList.add('rec');
     $('talk').textContent = 'Tap to send';
     status('Listening');
   } catch (e) {
+    wipe = setTimeout(clearConvo, 180000);
     status('Mic didn’t start: ' + e.message + '. Open this page over HTTPS and allow the microphone.');
   }
-};
+}
 </script>
 </body>
 </html>
