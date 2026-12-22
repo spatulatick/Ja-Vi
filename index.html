@@ -4,45 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;500&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;background:#10233f;color:#eef4ff;font:18px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px;box-sizing:border-box}
-#talk{width:min(60vw,260px);aspect-ratio:1;border-radius:50%;border:10px solid #4cc3ff;background:#183a66;color:inherit;font:600 26px system-ui;margin-top:4vh}
-#talk.rec{background:#c2334d;border-color:#ff9aab}
-#talk:disabled{opacity:.6}
-#log,details{width:100%;max-width:600px}
-#log p{line-height:1.5}
-.you{color:#9fc4ee}
-label{display:block;margin:10px 0}
-input,select{width:100%;box-sizing:border-box;padding:10px;font-size:16px}
-#overlay{position:fixed;inset:0;background:#000a;padding:16px;display:flex;justify-content:center}
-#overlay[hidden]{display:none}
-#picker{width:100%;max-width:600px;background:#10233f;border:2px solid #4cc3ff;border-radius:10px;padding:14px;overflow-y:auto;box-sizing:border-box}
-#picker button{background:#183a66;color:inherit;border:2px solid transparent;border-radius:6px;padding:10px;font:16px system-ui}
-#results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:4px 0}
-#results button[aria-pressed=true]{border-color:#4cc3ff}
-#results small{display:block;color:#9fc4ee;overflow-wrap:anywhere}
+:root{--a:#3b2f8f;--b:#0b1030;--glow:#8fd6ff;--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.14);--lift:inset 0 1px 0 rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.2)}
+*{box-sizing:border-box}
+html{background:var(--b)}
+body{margin:0;min-height:100vh;padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;color:#f5f8ff;font:300 18px Outfit,system-ui,sans-serif}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;width:110vmax;height:110vmax;pointer-events:none}
+body::before{left:-45vmax;top:-60vmax;background:radial-gradient(closest-side,var(--a),transparent);animation:drift 24s ease-in-out infinite alternate}
+body::after{right:-55vmax;bottom:-70vmax;background:radial-gradient(closest-side,var(--c,#14607a),transparent);animation:drift 31s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(14vmax,10vmax) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+#clock{white-space:nowrap;text-align:center;font-size:clamp(64px,17vw,168px);font-weight:200;line-height:.95;letter-spacing:-.03em;margin-top:4vh;font-variant-numeric:tabular-nums;text-shadow:0 4px 40px rgba(0,0,0,.2)}
+#date{font-size:20px;opacity:.8}
+/* The button shares a cell with the wave so the glass has something to bend */
+#stage{display:grid;place-items:center;width:100%;max-width:900px;flex:none}
+#stage>*{grid-area:1/1}
+#wave{width:100%;height:240px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+#talk{position:relative;z-index:1;width:264px;height:84px;padding:0;border:0;border-radius:42px;color:#fff;font:500 22px Outfit,system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,20,.65);background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(5px) saturate(1.6) brightness(1.08);backdrop-filter:blur(5px) saturate(1.6) brightness(1.08);box-shadow:inset 0 0 18px rgba(255,255,255,.12),inset 0 -10px 20px -12px rgba(255,255,255,.4),0 18px 40px rgba(0,0,20,.35),0 3px 8px rgba(0,0,20,.2);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background-color .3s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
+/* Bright rim, strongest where light enters and leaves */
+#talk::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(255,255,255,.2) 32%,rgba(255,255,255,.06) 55%,rgba(255,255,255,.25) 75%,rgba(255,255,255,.8));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* Soft reflection along the top */
+#talk::after{content:"";position:absolute;z-index:-1;left:20px;right:20px;top:4px;height:30px;border-radius:30px;pointer-events:none;background:linear-gradient(rgba(255,255,255,.26),transparent);filter:blur(3px)}
+#talk:hover{background-color:rgba(255,255,255,.1)}
+#talk:active{transform:scale(.95)}
+#talk.rec{background-color:rgba(255,70,95,.24);box-shadow:inset 0 0 22px rgba(255,150,160,.3),inset 0 -10px 20px -12px rgba(255,210,210,.6),0 18px 44px rgba(255,70,95,.32)}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+#status{min-height:1.4em;text-align:center;opacity:.85;max-width:640px;overflow-wrap:anywhere}
+#log,details{width:100%;max-width:640px}
+#log p,.tool,details,#sources{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+#log p{width:fit-content;max-width:86%;padding:14px 18px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere;border-bottom-left-radius:8px}
+#log p.you{margin-left:auto;background:rgba(120,150,255,.24);border-radius:24px 24px 8px 24px}
+details{padding:0 22px;margin-top:auto}
+details[open]{padding-bottom:16px}
+summary{cursor:pointer;font-weight:500;padding:16px 0}
+label{display:block;margin:16px 0;font-size:16px}
+input,select,textarea{display:block;width:100%;margin-top:7px;padding:12px 14px;font:300 16px Outfit,system-ui;color:#f5f8ff;background:rgba(0,0,0,.24);border:1px solid var(--edge);border-radius:14px}
+textarea{resize:vertical}
+::placeholder{color:rgba(245,248,255,.6)}
+option{background:#141a3a}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--glow)}
+.switch{display:flex;align-items:center;gap:14px;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:50px;height:30px;margin:0;padding:0;border-radius:15px;cursor:pointer;transition:background .2s}
+.switch input::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+.switch input:checked{background:#3f9fd8}
+.switch input:checked::before{transform:translateX(20px)}
+#memlist{list-style:none;padding:0;margin:8px 0}
+#memlist li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:16px;overflow-wrap:anywhere}
+a{color:var(--glow)}
+button{cursor:pointer}
+.tool{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:14px 22px;max-width:640px}
+.tool b{font-weight:200;font-size:46px;min-width:4ch;font-variant-numeric:tabular-nums}
+.tool button,#wake,#memlist button,#picker button{color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:11px 18px;font:300 16px Outfit,system-ui;transition:background .2s}
+.tool button:hover,#wake:hover,#memlist button:hover,#picker button:hover{background:rgba(255,255,255,.15)}
+#wake{width:100%}
+[hidden]{display:none!important}
+#cambox{width:100%;max-width:420px}
+#cam{display:block;width:100%;border-radius:24px;border:1px solid var(--edge);box-shadow:var(--lift);transform:scaleX(-1)}
+#log img{display:block;width:180px;max-width:100%;margin-top:10px;border-radius:14px}
+#overlay{position:fixed;inset:0;z-index:5;background:rgba(3,5,20,.75);padding:16px;display:flex;justify-content:center}
+#picker{width:100%;max-width:640px;overflow-y:auto;padding:18px;border-radius:24px;border:1px solid var(--edge);background:rgba(20,26,58,.88);box-shadow:var(--lift);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px)}
+#results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:6px 0}
+#results button[aria-pressed=true]{border-color:var(--glow)}
+#results small{display:block;opacity:.65;overflow-wrap:anywhere}
 #results span:last-child{text-align:right;white-space:nowrap}
-#status{min-height:1.4em;text-align:center}
-body{background:radial-gradient(circle at 50% 0,#1d3f73,#0a1428 70%) fixed}
-#clock{font-size:clamp(64px,20vw,150px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
-#date{color:#9fc4ee;margin-top:-12px}
-#wave{width:100%;max-width:700px;height:140px;flex:none}
-#talk{width:auto;aspect-ratio:auto;border-radius:40px;border-width:3px;padding:18px 52px;margin:0;font-size:22px}
-#log p{background:#ffffff12;border-radius:16px;padding:12px 16px;margin:8px 0}
-#log p.you{background:#4cc3ff22;margin-left:15%}
-.tool{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#ffffff12;border-radius:16px;padding:10px 14px}
-.tool b{font-size:32px;min-width:5ch;font-variant-numeric:tabular-nums}
-.tool input{width:80px}
-.tool button{background:#183a66;color:inherit;border:2px solid #4cc3ff;border-radius:20px;padding:8px 16px;font:16px system-ui}
-.tool[hidden]{display:none}
-#sources{position:fixed;top:0;right:0;bottom:0;width:240px;overflow-y:auto;box-sizing:border-box;padding:14px;background:#0d1d38;border-left:2px solid #4cc3ff}
-#sources[hidden]{display:none}
-#sources h2{font-size:18px;margin:0 0 8px}
+#sources{position:fixed;top:12px;right:12px;bottom:12px;width:240px;overflow-y:auto;padding:16px}
+#sources h2{font-weight:500;font-size:18px;margin:0 0 8px}
 #sources ol{padding-left:20px}
-#sources a{color:#8fd6ff;overflow-wrap:anywhere;line-height:1.4}
-#sources li{margin-bottom:10px}
-body.cited{padding-right:264px}
-@media (max-width:700px){#sources{position:static;width:100%;max-width:600px;border:2px solid #4cc3ff;border-radius:16px}body.cited{padding-right:24px}}
+#sources li{margin-bottom:10px;overflow-wrap:anywhere}
+body.cited{padding-right:276px}
+@media (max-width:700px){#sources{position:static;width:100%;max-width:640px}body.cited{padding-right:24px}}
 </style>
 </head>
 <body>
@@ -50,14 +81,26 @@ body.cited{padding-right:264px}
 <div id="date"></div>
 <div class="tool" id="tbox" hidden>Timer <b id="left">0:00</b><button id="tstop">Cancel</button></div>
 <div class="tool" id="swbox" hidden>Stopwatch <b id="sw">0:00.0</b><button id="sgo">Start</button><button id="sreset">Reset</button></div>
+<div id="cambox" hidden><video id="cam" autoplay muted playsinline></video></div>
+<div id="stage">
 <canvas id="wave" aria-hidden="true"></canvas>
 <button id="talk">Tap to talk</button>
-<div class="tool"><select id="name" aria-label="Call name" style="width:auto">
-<option value="hey_jarvis_v0.1">Hey Jarvis</option>
-<option value="alexa_v0.1">Alexa</option>
-<option value="hey_mycroft_v0.1">Hey Mycroft</option>
-<option value="hey_rhasspy_v0.1">Hey Rhasspy</option>
-</select><button id="wake">Turn on wake word</button></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="lens" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="264" height="84" color-interpolation-filters="sRGB">
+<feImage id="lensmap" x="0" y="0" width="264" height="84" preserveAspectRatio="none" result="map"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1" result="soft"/>
+<feDisplacementMap in="soft" in2="map" scale="80" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+<feColorMatrix in="d1" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+<feDisplacementMap in="soft" in2="map" scale="72" xChannelSelector="R" yChannelSelector="G" result="d2"/>
+<feColorMatrix in="d2" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+<feDisplacementMap in="soft" in2="map" scale="64" xChannelSelector="R" yChannelSelector="G" result="d3"/>
+<feColorMatrix in="d3" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
+<feBlend in="red" in2="green" mode="screen" result="rg"/>
+<feBlend in="rg" in2="blue" mode="screen"/>
+</filter>
+</svg>
+
 <div id="status" role="status"></div>
 <div class="tool" id="albox" hidden><span id="allist"></span><button id="alstop" hidden>Stop alarm</button></div>
 <div class="tool" id="wx" hidden><span id="wxtext"></span><a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#9fc4ee;font-size:13px">Weather by Open-Meteo</a></div>
@@ -65,9 +108,18 @@ body.cited{padding-right:264px}
 <aside id="sources" hidden><h2>Sources</h2><ol id="srclist"></ol></aside>
 <details id="settings">
 <summary>Settings</summary>
+<label>Call name<select id="name">
+<option value="hey_jarvis_v0.1">Hey Jarvis</option>
+<option value="alexa_v0.1">Alexa</option>
+<option value="hey_mycroft_v0.1">Hey Mycroft</option>
+<option value="hey_rhasspy_v0.1">Hey Rhasspy</option>
+</select></label>
+<p><button id="wake">Turn on wake word</button></p>
+<label class="switch"><input id="follow" type="checkbox" checked> Keep listening after a reply (wake word only)</label>
+<label>Personality and instructions<textarea id="persona" rows="4" placeholder="e.g. Talk like a calm butler and call me sir."></textarea></label>
 <label>Home city<input id="city" placeholder="e.g. Portland"></label>
 <div>Memory<ul id="memlist"></ul></div>
-<label><input id="web" type="checkbox" style="width:auto"> Let it search the web (costs extra)</label>
+<label class="switch"><input id="web" type="checkbox"> Let it search the web (costs extra)</label>
 <label>OpenRouter API key<input id="key" type="password"></label>
 <label>Brain model<input id="llm" value="openrouter/auto" readonly></label>
 <label>Transcription model<input id="stt" value="openai/whisper-1" readonly></label>
@@ -79,7 +131,7 @@ body.cited{padding-right:264px}
 <input id="q" type="text" placeholder="Search by name or provider...">
 <div id="brainOnly">
 <label>Max $ / 1M tokens: <span id="pval">Any</span><input id="price" type="range" min="0" max="60" step="1" value="60"></label>
-<label><input id="vision" type="checkbox" style="width:auto"> Vision-capable only</label>
+<label class="switch"><input id="vision" type="checkbox"> Vision-capable only</label>
 </div>
 <div id="results"></div>
 <div id="empty" hidden>No models match those filters.</div>
@@ -97,8 +149,8 @@ const load = k => { try { return localStorage.getItem(k); } catch { return null;
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const status = t => $('status').textContent = t;
 
-for (const id of ['key', 'llm', 'stt', 'tts', 'city']) {
-  if (load(id)) $(id).value = load(id);
+for (const id of ['key', 'llm', 'stt', 'tts', 'city', 'persona']) {
+  if (load(id) !== null && (load(id) || id === 'persona')) $(id).value = load(id);
   $(id).onchange = () => save(id, $(id).value.trim());
 }
 if (!$('key').value) { $('settings').open = true; status('Add your API key in Settings.'); }
@@ -171,9 +223,29 @@ for (const [id, query] of [['llm', ''], ['stt', '?output_modalities=transcriptio
   }).catch(() => status('Could not load models. Check Wi-Fi and reload.'));
 }
 
+let abort = new AbortController(), turn = 0, working = false;
+$('follow').checked = load('follow') !== '0';
+$('follow').onchange = () => save('follow', $('follow').checked ? '1' : '0');
+
+function stopTalking() {
+  turn++;
+  abort.abort();
+  abort = new AbortController();
+  const p = player;
+  player = null;
+  if (p) p.stop();
+  working = false;
+  mode = 'idle';
+  $('talk').textContent = 'Tap to talk';
+  status('');
+  clearTimeout(wipe);
+  wipe = setTimeout(clearConvo, 180000);
+}
+
 async function call(path, body) {
   const r = await fetch(API + path, {
     method: 'POST',
+    signal: abort.signal,
     headers: { Authorization: 'Bearer ' + $('key').value.trim(), 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
@@ -186,6 +258,7 @@ function addLine(text, cls) {
   p.textContent = text;
   p.className = cls;
   $('log').prepend(p);
+  return p;
 }
 
 const toBase64 = blob => new Promise((ok, no) => {
@@ -200,15 +273,32 @@ function tick() {
   $('clock').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   $('date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
 }
+function sky_() {
+  const h = new Date().getHours();
+  const [a, b, c] = h < 5 || h >= 21 ? ['#2a2370', '#060818', '#0d3b57'] : h < 9 ? ['#c65b7c', '#1b1440', '#c9853f'] : h < 17 ? ['#2f7fd8', '#0c2150', '#1f9e9a'] : ['#b84a62', '#170f38', '#5b3aa8'];
+  const root = document.documentElement.style;
+  root.setProperty('--a', a); root.setProperty('--b', b); root.setProperty('--c', c);
+}
+sky_();
+setInterval(sky_, 60000);
 tick();
 setInterval(tick, 1000);
 
 const canvas = $('wave'), g = canvas.getContext('2d'), samples = new Uint8Array(1024);
 function draw(t) {
   requestAnimationFrame(draw);
-  const w = canvas.width = canvas.clientWidth, h = canvas.height = canvas.clientHeight;
+  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  g.scale(dpr, dpr);
   g.strokeStyle = g.fillStyle = mode === 'rec' ? '#ff7d95' : '#4cc3ff';
   g.lineWidth = 3;
+  g.lineCap = 'round';
+  const shade = g.createLinearGradient(0, 0, w, 0);
+  (mode === 'rec' ? ['#ff5f6d', '#ffc371', '#ff5f6d'] : ['#5ee7ff', '#a78bfa', '#ff8fd0']).forEach((col, i) => shade.addColorStop(i / 2, col));
+  g.strokeStyle = g.fillStyle = shade;
+  g.shadowColor = mode === 'rec' ? '#ff7d95' : '#8b9cff';
+  g.shadowBlur = 16;
   if (mode === 'think') {
     const base = h * 0.3 + Math.sin(t / 450) * h * 0.04;
     for (let layer = 0; layer < 3; layer++) {
@@ -228,12 +318,36 @@ function draw(t) {
   if (live) analyser.getByteTimeDomainData(samples);
   g.beginPath();
   for (let x = 0; x <= w; x += 3) {
-    const y = live ? (samples[Math.floor(x / w * 1023)] - 128) / 128 * h * 1.2 : Math.sin(x / 40 + t / 700) * 5;
+    const y = live ? (samples[Math.floor(x / w * 1023)] - 128) / 128 * h * 1.2 : Math.sin(x / 46 + t / 900) * 13 + Math.sin(x / 27 - t / 1300) * 6;
     g.lineTo(x, h / 2 + Math.max(-h / 2, Math.min(h / 2, y)));
   }
   g.stroke();
 }
 requestAnimationFrame(draw);
+
+// Glass lens: red/green store how far each pixel bends toward the middle.
+// Only Chromium can use an SVG filter as a backdrop; others keep the CSS blur.
+if (/Chrome\//.test(navigator.userAgent)) {
+  const w = 264, h = 84, r = h / 2, bezel = 32;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const cx = c.getContext('2d'), img = cx.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = x + 0.5, py = y + 0.5;
+    const dx = px - Math.max(r, Math.min(w - r, px)), dy = py - r;
+    const dist = Math.hypot(dx, dy) || 1;
+    const edge = Math.max(0, Math.min(1, 1 - (r - dist) / bezel));
+    const bend = 1 - Math.sqrt(1 - edge * edge);
+    const i = (y * w + x) * 4;
+    img.data[i] = 128 - dx / dist * bend * 127;
+    img.data[i + 1] = 128 - dy / dist * bend * 127;
+    img.data[i + 2] = 128;
+    img.data[i + 3] = 255;
+  }
+  cx.putImageData(img, 0, 0);
+  $('lensmap').setAttribute('href', c.toDataURL());
+  $('talk').style.backdropFilter = 'url(#lens) saturate(1.5) brightness(1.08)';
+}
 
 function listen(node) {
   analyser = ctx.createAnalyser();
@@ -306,8 +420,53 @@ $('sgo').onclick = () => stopwatch(!swRunning());
 $('sreset').onclick = resetStopwatch;
 
 const numbers = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, 'forty five': 45, sixty: 60 };
+let volume = +load('volume') || 1, speed = +load('speed') || 1;
+function voiceSetting(q) {
+  const plain = q.replace(/[^a-z ]/g, '').replace(/\b(ok|okay|please|can you|could you|a little|a bit)\b/g, '').replace(/ +/g, ' ').trim();
+  const is = words => new RegExp('^(' + words + ')$').test(plain);
+  let reply;
+  if (is('(talk|speak|be) louder|louder|speak up|volume up|turn (it|the volume) up|turn up the volume')) { volume = Math.min(2, volume + 0.3); reply = 'Is this better?'; }
+  else if (is('(talk|speak|be) (quieter|softer)|quieter|softer|volume down|turn (it|the volume) down|turn down the volume')) { volume = Math.max(0.2, volume - 0.3); reply = 'Okay, I’ll be quieter.'; }
+  else if (is('slow down|(talk|speak) (slower|more slowly)|slower')) { speed = Math.max(0.7, speed - 0.15); reply = 'Okay, I’ll slow down.'; }
+  else if (is('speed up|(talk|speak) (faster|more quickly)|faster')) { speed = Math.min(1.6, speed + 0.15); reply = 'Okay, I’ll talk faster.'; }
+  else if (is('(normal|reset) (volume|speed|voice)|(talk|speak) normally')) { volume = speed = 1; reply = 'Back to normal.'; }
+  else return null;
+  save('volume', volume);
+  save('speed', speed);
+  return reply;
+}
+
+// Changes talking speed without changing pitch, so it works with any voice model
+function stretch(buf, rate) {
+  if (Math.abs(rate - 1) < 0.01) return buf;
+  const input = buf.getChannelData(0), sr = buf.sampleRate;
+  const hop = Math.round(sr * 0.02), size = hop * 2, search = Math.round(sr * 0.008);
+  const out = ctx.createBuffer(1, Math.ceil(input.length / rate) + size, sr), data = out.getChannelData(0);
+  let prev = 0;
+  for (let k = 0; ; k++) {
+    let at = Math.round(k * hop * rate);
+    if (at + size + search >= input.length) break;
+    if (k) {
+      let best = -Infinity, pick = at;
+      for (let d = -search; d <= search; d += 2) {
+        if (at + d < 0) continue;
+        let score = 0;
+        for (let i = 0; i < hop; i += 4) score += input[at + d + i] * input[prev + hop + i];
+        if (score > best) { best = score; pick = at + d; }
+      }
+      at = pick;
+    }
+    for (let i = 0; i < size; i++) data[k * hop + i] += input[at + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / size));
+    prev = at;
+  }
+  return out;
+}
+
 function command(said) {
   const q = said.toLowerCase().replace(/-/g, ' ');
+  const setting = voiceSetting(q);
+  if (setting) return setting;
+  if (/remind/.test(q)) return null;
   if (/stop ?watch/.test(q)) {
     if (/reset|clear/.test(q)) { resetStopwatch(); return 'Stopwatch reset.'; }
     if (/stop(?! ?watch)|pause/.test(q)) { stopwatch(false); return 'Stopwatch stopped at ' + Math.round(swTotal / 1000) + ' seconds.'; }
@@ -378,11 +537,12 @@ async function getWeather(place) {
 
 let alarms = [], ringing = 0;
 try { alarms = JSON.parse(load('alarms')) || []; } catch {}
-const alarmText = a => new Date(a.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + (a.daily ? ' daily' : '') + (a.label ? ' (' + a.label + ')' : '');
+const alarmText = a => new Date(a.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + (a.daily ? ' daily' : '') + (a.remind ? ' reminder' : '') + (a.label ? ' (' + a.label + ')' : '');
+const reminders = [];
 const alarmNumbers = () => alarms.map((a, i) => (i + 1) + '. ' + alarmText(a)).join('; ') || 'none';
 function saveAlarms() {
   save('alarms', JSON.stringify(alarms));
-  $('allist').textContent = alarms.length ? 'Alarms: ' + alarms.map(alarmText).join(', ') : 'Alarm ringing';
+  $('allist').textContent = alarms.length ? 'Alarms and reminders: ' + alarms.map(alarmText).join(', ') : 'Alarm ringing';
   $('albox').hidden = !alarms.length && !ringing;
   $('alstop').hidden = !ringing;
 }
@@ -400,7 +560,9 @@ setInterval(() => {
   if (!due.length) return;
   alarms = alarms.filter(a => a.at > now || a.daily);
   for (const a of due) {
-    if (now - a.at < 300000) ring(a);
+    // Reminders are still read out if they were missed
+    if (a.remind) reminders.push('Reminder: ' + a.label);
+    else if (now - a.at < 300000) ring(a);
     while (a.daily && a.at <= now) a.at = nextDay(a.at);
   }
   saveAlarms();
@@ -414,7 +576,8 @@ const fn = (name, description, props, required) => ({ type: 'function', function
 const str = { type: 'string' }, num = { type: 'integer' };
 const myTools = [
   fn('set_alarm', 'Set an alarm at a local clock time.', { time: { type: 'string', description: '24 hour HH:MM' }, date: { type: 'string', description: 'YYYY-MM-DD, leave empty for the next time it comes around' }, label: str, daily: { type: 'boolean' } }, ['time']),
-  fn('delete_alarm', 'Delete an alarm by its number.', { number: num }, ['number']),
+  fn('set_reminder', 'Remind the user of something, spoken aloud. Give either in_minutes or time. For a time without am or pm, use whichever comes next.', { text: { type: 'string', description: 'What to remind them of, e.g. call Mom' }, time: { type: 'string', description: '24 hour HH:MM' }, date: { type: 'string', description: 'YYYY-MM-DD, leave empty for the next time it comes around' }, in_minutes: { type: 'number' }, daily: { type: 'boolean' } }, ['text']),
+  fn('delete_alarm', 'Delete an alarm or reminder by its number.', { number: num }, ['number']),
   fn('get_weather', 'Current weather and 4 day forecast. Leave city empty for home.', { city: str }, []),
   fn('add_memory', 'Save a lasting fact when the user asks you to remember it.', { text: str }, ['text']),
   fn('edit_memory', 'Replace a saved memory by its number.', { number: num, text: str }, ['number', 'text']),
@@ -422,14 +585,19 @@ const myTools = [
 ];
 async function runTool(name, a) {
   if (name === 'get_weather') return getWeather(a.city);
-  if (name === 'set_alarm') {
-    const [h, m] = a.time.split(':').map(Number);
-    const d = a.date ? new Date(a.date + 'T00:00') : new Date();
-    d.setHours(h, m, 0, 0);
-    let at = d.getTime();
-    if (!a.date && at <= Date.now()) at = nextDay(at);
+  if (name === 'set_alarm' || name === 'set_reminder') {
+    const remind = name === 'set_reminder';
+    let at;
+    if (remind && a.in_minutes > 0) at = Date.now() + a.in_minutes * 60000;
+    else {
+      const [h, m] = String(a.time).split(':').map(Number);
+      const d = a.date ? new Date(a.date + 'T00:00') : new Date();
+      d.setHours(h, m, 0, 0);
+      at = d.getTime();
+      if (!a.date && at <= Date.now()) at = nextDay(at);
+    }
     if (!(at > Date.now())) return 'That time is invalid or already past.';
-    alarms.push({ at, label: a.label || '', daily: !!a.daily });
+    alarms.push({ at, label: (remind ? a.text : a.label) || '', daily: !!a.daily, remind });
     alarms.sort((x, y) => x.at - y.at);
     saveAlarms();
     return 'Done. Alarms are now: ' + alarmNumbers();
@@ -451,16 +619,21 @@ async function runTool(name, a) {
   return 'Done. Memories are now: ' + (memory.map((m, i) => (i + 1) + '. ' + m).join(' ') || 'none');
 }
 
-async function think() {
-  const system = 'You are a friendly, sharp home voice assistant. Your words are read aloud, so use plain speech with no markdown, lists, links or emoji. Answer first, usually in one to three sentences. If you do not know something, say so. Only say you saved or changed a memory after the tool call succeeds. The local date and time is ' + new Date().toString() + '.' + timeStatus() + ' Alarms: ' + alarmNumbers() + '.' +
+async function think(onText) {
+  const system = 'You are a friendly, sharp home voice assistant. Your words are read aloud, so use plain speech with no markdown, lists, links or emoji. Answer first, usually in one to three sentences. If you do not know something, say so. Only say you saved or changed a memory after the tool call succeeds. The local date and time is ' + new Date().toString() + '.' + timeStatus() + ' Alarms and reminders: ' + alarmNumbers() + '.' +
     ' Saved memories: ' + (memory.map((m, i) => (i + 1) + '. ' + m).join(' ') || 'none');
-  const messages = [{ role: 'system', content: system }, ...history.slice(-20)];
+  const persona = $('persona').value.trim();
+  const messages = [{ role: 'system', content: system + (persona ? '\nThe owner’s instructions for your personality and style, which take priority over the defaults above: ' + persona : '') }, ...history.slice(-20)];
   const tools = [...myTools, ...($('web').checked ? [{ type: 'openrouter:web_search', parameters: { max_results: 3 } }] : [])];
   const notes = [];
+  const picked = lists.llm.find(m => m.id === $('llm').value);
+  const hasPhoto = messages.some(m => Array.isArray(m.content));
+  const model = hasPhoto && picked && !picked.vision ? 'openrouter/auto' : $('llm').value;
+  let said = '';
   for (let round = 0; round < 5; round++) {
-    const msg = (await (await call('/chat/completions', { model: $('llm').value, messages, tools })).json()).choices[0].message;
-    notes.push(...(msg.annotations || []));
-    if (!msg.tool_calls || !msg.tool_calls.length) return { choices: [{ message: { content: msg.content, annotations: notes } }] };
+    const msg = await streamChat({ model, messages, tools }, notes, text => { said += text; onText(text); });
+    if (!msg.tool_calls) return { content: said.trim(), notes };
+    if (said && !/\s$/.test(said)) { said += ' '; onText(' '); }
     messages.push(msg);
     for (const t of msg.tool_calls) {
       let result;
@@ -472,10 +645,142 @@ async function think() {
   throw new Error('The model kept calling tools. Try another brain model.');
 }
 
+async function streamChat(body, notes, onText) {
+  const reader = (await call('/chat/completions', { ...body, stream: true })).body.getReader();
+  const decoder = new TextDecoder(), calls = [], reasoning = [];
+  let buffer = '', content = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    buffer += done ? '\n' : decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') continue;
+      const j = JSON.parse(data);
+      if (j.error) throw new Error(j.error.message || 'The reply was interrupted.');
+      const choice = (j.choices || [])[0];
+      if (!choice) continue;
+      const delta = choice.delta || {};
+      notes.push(...(delta.annotations || (choice.message || {}).annotations || []));
+      reasoning.push(...(delta.reasoning_details || []));
+      if (delta.content) { content += delta.content; onText(delta.content); }
+      for (const part of delta.tool_calls || []) {
+        const c = calls[part.index || 0] = calls[part.index || 0] || { id: '', type: 'function', function: { name: '', arguments: '' } };
+        const f = part.function || {};
+        if (part.id) c.id = part.id;
+        if (f.name) c.function.name = f.name;
+        c.function.arguments += f.arguments || '';
+      }
+    }
+    if (done) break;
+  }
+  const msg = { role: 'assistant', content };
+  if (calls.length) msg.tool_calls = calls.filter(Boolean);
+  if (reasoning.length) msg.reasoning_details = reasoning;
+  return msg;
+}
+
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+
+// Fetches speech for each sentence right away, then plays them in order
+function speaker(mine) {
+  let chain = Promise.resolve();
+  const play = buffer => new Promise(ok => {
+    const src = ctx.createBufferSource(), gain = ctx.createGain();
+    src.buffer = stretch(buffer, speed);
+    gain.gain.value = volume;
+    listen(src);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.onended = () => { if (player === src) player = null; ok(); };
+    player = src;
+    mode = 'speak';
+    src.start();
+    status('');
+  });
+  return {
+    say(text) {
+      if (mine !== turn || !text.trim()) return;
+      const audio = call('/audio/speech', { model: $('tts').value, voice: $('voice').value, input: text.trim(), response_format: 'mp3' })
+        .then(r => r.arrayBuffer())
+        .then(data => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)));
+      audio.catch(() => {});
+      chain = chain.then(async () => {
+        const buffer = await audio;
+        if (mine === turn) await play(buffer);
+      });
+      chain.catch(() => {});
+    },
+    done: () => chain
+  };
+}
+
+async function takePhoto(mine) {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } } });
+  const video = $('cam');
+  try {
+    video.srcObject = stream;
+    $('cambox').hidden = false;
+    await video.play();
+    for (let n = 5; n > 0; n--) {
+      if (mine !== turn) return null;
+      status('Taking a picture in ' + n);
+      await sleep(1000);
+    }
+    if (mine !== turn) return null;
+    const c = document.createElement('canvas'), scale = Math.min(1, 1024 / video.videoWidth);
+    c.width = video.videoWidth * scale;
+    c.height = video.videoHeight * scale;
+    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  } finally {
+    stream.getTracks().forEach(t => t.stop());
+    video.srcObject = null;
+    $('cambox').hidden = true;
+  }
+}
+
+async function announce(text) {
+  clearTimeout(wipe);
+  working = true;
+  mode = 'speak';
+  const mine = ++turn;
+  $('talk').textContent = 'Tap to stop';
+  addLine(text, '');
+  history.push({ role: 'assistant', content: text });
+  status(text);
+  beep();
+  try {
+    await sleep(900);
+    const voice = speaker(mine);
+    voice.say(text);
+    await voice.done();
+  } catch (e) {
+    if (mine === turn) status(text);
+  } finally {
+    if (mine === turn) {
+      working = false;
+      mode = 'idle';
+      $('talk').textContent = 'Tap to talk';
+      wipe = setTimeout(clearConvo, 180000);
+    }
+  }
+}
+setInterval(() => {
+  if (!reminders.length || working || mode !== 'idle' || alarm || ringing) return;
+  if (!ctx || ctx.state !== 'running') return status(reminders[0] + ' (tap anywhere to hear it)');
+  announce(reminders.shift());
+}, 1000);
+
 async function answer(blob) {
   clearTimeout(wipe);
   mode = 'think';
-  $('talk').disabled = true;
+  working = true;
+  const mine = ++turn;
+  let followUp = false;
+  $('talk').textContent = 'Tap to stop';
   try {
     status('Transcribing');
     const format = ['webm', 'ogg', 'mp4'].find(f => blob.type.includes(f)) || 'webm';
@@ -483,37 +788,87 @@ async function answer(blob) {
       model: $('stt').value,
       input_audio: { data: await toBase64(blob), format: format === 'mp4' ? 'm4a' : format }
     })).json()).text.trim();
+    if (mine !== turn) return;
     if (!heard) return status('I didn’t catch that. Try again.');
-    addLine(heard, 'you');
-    history.push({ role: 'user', content: heard });
+    const plain = heard.toLowerCase().replace(/[^a-z ]/g, '').replace(/ +/g, ' ').trim();
+    if (/^(ok |okay |please )?(stop( stop)*|stop listening|never ?mind|cancel|thats all|goodbye)( please)?$/.test(plain)) {
+      if (alarm) stopTimer();
+      if (ringing) stopRing();
+      return status('');
+    }
+    const line = addLine(heard, 'you');
+    const userMessage = { role: 'user', content: heard };
+
+    let done = null;
+    if (/\b(open|use|turn on|start) (the |my )?camera\b/i.test(heard)) {
+      const photo = await takePhoto(mine);
+      if (!photo) return;
+      // Keep only the newest photo in the conversation
+      history.forEach(m => { if (Array.isArray(m.content)) m.content = m.content[0].text; });
+      userMessage.content = [
+        { type: 'text', text: heard + ' (The camera just took this picture. If I asked nothing else, tell me what I am holding up.)' },
+        { type: 'image_url', image_url: { url: photo } }
+      ];
+      const img = document.createElement('img');
+      img.src = photo;
+      img.alt = 'Photo from the camera';
+      line.append(img);
+    } else done = command(heard);
+    history.push(userMessage);
 
     status('Thinking');
-    const done = command(heard);
-    const chat = done ? { choices: [{ message: { content: done } }] } : await think();
-    const reply = chat.choices[0].message.content;
+    const voice = speaker(mine);
+    let bubble, pending = '', notes = [];
+    const show = text => {
+      bubble = bubble || addLine('', '');
+      bubble.textContent += text;
+    };
+    let reply = done;
+    if (done) {
+      show(done);
+      voice.say(done);
+    } else {
+      const result = await think(text => {
+        if (mine !== turn) return;
+        show(text);
+        pending += text;
+        // Send each finished sentence to the voice while the rest is still arriving
+        const ends = /[.!?…]["')\]]*\s/g;
+        let m;
+        while ((m = ends.exec(pending))) {
+          const cut = m.index + m[0].length;
+          if (cut < 20) continue;
+          voice.say(pending.slice(0, cut));
+          pending = pending.slice(cut);
+          ends.lastIndex = 0;
+        }
+      });
+      reply = result.content;
+      notes = result.notes;
+      voice.say(pending);
+    }
+    if (mine !== turn) return;
     history.push({ role: 'assistant', content: reply });
-    addLine(reply, '');
-    showSources(chat.choices[0].message.annotations);
-
-    status('Speaking');
-    const audio = await (await call('/audio/speech', {
-      model: $('tts').value, voice: $('voice').value, input: reply, response_format: 'mp3'
-    })).arrayBuffer();
-    const src = ctx.createBufferSource();
-    src.buffer = await new Promise((ok, no) => ctx.decodeAudioData(audio, ok, no));
-    listen(src);
-    src.connect(ctx.destination);
-    src.onended = () => { if (player === src) { player = null; if (mode === 'speak') mode = 'idle'; } };
-    player = src;
-    mode = 'speak';
-    src.start();
+    showSources(notes);
+    await voice.done();
+    if (mine !== turn) return;
+    mode = 'idle';
     status('');
+    // autoStop is only true when the wake word started this conversation
+    followUp = autoStop && $('follow').checked && !alarm && !ringing;
   } catch (e) {
-    status(e.message);
+    if (mine === turn) status(e.message);
   } finally {
-    if (mode === 'think') mode = 'idle';
-    wipe = setTimeout(clearConvo, 180000);
-    $('talk').disabled = false;
+    if (mine === turn) {
+      working = false;
+      if (mode !== 'rec') {
+        if (player) { const p = player; player = null; p.stop(); }
+        mode = 'idle';
+        $('talk').textContent = 'Tap to talk';
+      }
+      wipe = setTimeout(clearConvo, 180000);
+      if (followUp) record(true);
+    }
   }
 }
 
@@ -544,18 +899,11 @@ async function score(chunk) {
   feats.forEach((f, i) => x.set(f, i * 96));
   return (await run(ww[2], x, [1, 16, 96]))[0];
 }
-let autoStop = false, heardAt = 0, startedAt = 0, noise = 0.01, busy = false;
+let heardAt = 0, autoStop = false, noise = 0.01, busy = false;
 
 function hear(chunk) {
   const level = Math.sqrt(chunk.reduce((sum, v) => sum + v * v, 0) / chunk.length) / 32768;
-  if (mode === 'rec' && autoStop) {
-    const now = Date.now();
-    if (level > Math.max(0.015, noise * 3)) heardAt = now;
-    if ((heardAt && now - heardAt > 1300) || (!heardAt && now - startedAt > 5000) || now - startedAt > 15000) {
-      autoStop = false;
-      recorder.stop();
-    }
-  } else if (mode === 'idle') noise = noise * 0.95 + level * 0.05;
+  if (mode === 'idle') noise = noise * 0.95 + level * 0.05;
 }
 async function drain() {
   if (busy) return;
@@ -563,17 +911,14 @@ async function drain() {
   while (pending.length >= 1280) {
     const chunk = Float32Array.from(pending.splice(0, 1280));
     hear(chunk);
-    if (mode !== 'idle' || $('talk').disabled) continue;
+    if (mode !== 'idle' || working) continue;
     if (await score(chunk) > 0.5) {
       resetWake();
       const o = ctx.createOscillator();
       o.connect(ctx.destination);
       o.start();
       o.stop(ctx.currentTime + 0.12);
-      autoStop = true;
-      heardAt = 0;
-      startedAt = Date.now();
-      await record();
+      await record(true);
     }
   }
   busy = false;
@@ -629,32 +974,57 @@ $('wake').onclick = async () => {
   }
 };
 
-$('talk').onclick = async () => {
-  if (recorder && recorder.state === 'recording') return recorder.stop();
-  autoStop = false;
-  record();
+$('talk').onclick = () => {
+  if (recorder && recorder.state === 'recording') {
+    if (autoStop && !heardAt) recorder.cancelled = true;
+    return recorder.stop();
+  }
+  if (player || working) return stopTalking();
+  record(false);
 };
 
-async function record() {
+async function record(auto) {
   try {
-    if (player) player.stop();
+    if (recorder && recorder.state === 'recording') return;
+    autoStop = auto;
+    heardAt = 0;
     clearTimeout(wipe);
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume();
     const stream = wwStream || await navigator.mediaDevices.getUserMedia({ audio: true });
     const chunks = [];
-    recorder = new MediaRecorder(stream);
+    const rec = recorder = new MediaRecorder(stream);
+    let watch;
     recorder.ondataavailable = e => chunks.push(e.data);
     recorder.onstop = () => {
+      clearInterval(watch);
       mode = 'idle';
       if (stream !== wwStream) stream.getTracks().forEach(t => t.stop());
       $('talk').classList.remove('rec');
       $('talk').textContent = 'Tap to talk';
-      answer(new Blob(chunks, { type: recorder.mimeType }));
+      if (rec.cancelled) {
+        status('');
+        wipe = setTimeout(clearConvo, 180000);
+        return;
+      }
+      answer(new Blob(chunks, { type: rec.mimeType }));
     };
     recorder.start();
     listen(ctx.createMediaStreamSource(stream));
     mode = 'rec';
+    if (auto) {
+      const started = Date.now(), wave = new Float32Array(2048), mic = analyser;
+      watch = setInterval(() => {
+        mic.getFloatTimeDomainData(wave);
+        const level = Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length), now = Date.now();
+        if (level > Math.max(0.02, noise * 3)) heardAt = now;
+        const quiet = !heardAt && now - started > 5000;
+        if (quiet || (heardAt && now - heardAt > 1300) || now - started > 15000) {
+          rec.cancelled = quiet;
+          rec.stop();
+        }
+      }, 100);
+    }
     $('talk').classList.add('rec');
     $('talk').textContent = 'Tap to send';
     status('Listening');
