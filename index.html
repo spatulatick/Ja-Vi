@@ -11,8 +11,8 @@
 html{background:var(--b)}
 body{margin:0;min-height:100vh;padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;color:#f5f8ff;font:300 18px Outfit,system-ui,sans-serif}
 body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;width:110vmax;height:110vmax;pointer-events:none}
-body::before{left:-45vmax;top:-60vmax;background:radial-gradient(closest-side,var(--a),transparent);animation:drift 24s ease-in-out infinite alternate}
-body::after{right:-55vmax;bottom:-70vmax;background:radial-gradient(closest-side,var(--c,#14607a),transparent);animation:drift 31s ease-in-out infinite alternate-reverse}
+body::before{left:-45vmax;top:-60vmax;background:radial-gradient(closest-side,var(--a),transparent);}
+body::after{right:-55vmax;bottom:-70vmax;background:radial-gradient(closest-side,var(--c,#14607a),transparent);}
 @keyframes drift{to{transform:translate(14vmax,10vmax) scale(1.15)}}
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 #clock{white-space:nowrap;text-align:center;font-size:clamp(64px,17vw,168px);font-weight:200;line-height:.95;letter-spacing:-.03em;margin-top:4vh;font-variant-numeric:tabular-nums;text-shadow:0 4px 40px rgba(0,0,0,.2)}
@@ -21,7 +21,7 @@ body::after{right:-55vmax;bottom:-70vmax;background:radial-gradient(closest-side
 #stage{display:grid;place-items:center;width:100%;max-width:900px;flex:none}
 #stage>*{grid-area:1/1}
 #wave{width:100%;height:240px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
-#talk{position:relative;z-index:1;width:264px;height:84px;padding:0;border:0;border-radius:42px;color:#fff;font:500 22px Outfit,system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,20,.65);background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(5px) saturate(1.6) brightness(1.08);backdrop-filter:blur(5px) saturate(1.6) brightness(1.08);box-shadow:inset 0 0 18px rgba(255,255,255,.12),inset 0 -10px 20px -12px rgba(255,255,255,.4),0 18px 40px rgba(0,0,20,.35),0 3px 8px rgba(0,0,20,.2);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background-color .3s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
+#talk{position:relative;z-index:1;width:264px;height:84px;padding:0;border:0;border-radius:42px;color:#fff;font:500 22px Outfit,system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,20,.65);background:rgba(255,255,255,.05);box-shadow:inset 0 0 18px rgba(255,255,255,.12),inset 0 -10px 20px -12px rgba(255,255,255,.4),0 18px 40px rgba(0,0,20,.35),0 3px 8px rgba(0,0,20,.2);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background-color .3s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
 /* Bright rim, strongest where light enters and leaves */
 #talk::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(255,255,255,.2) 32%,rgba(255,255,255,.06) 55%,rgba(255,255,255,.25) 75%,rgba(255,255,255,.8));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* Soft reflection along the top */
@@ -32,7 +32,7 @@ body::after{right:-55vmax;bottom:-70vmax;background:radial-gradient(closest-side
 :focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 #status{min-height:1.4em;text-align:center;opacity:.85;max-width:640px;overflow-wrap:anywhere}
 #log,details{width:100%;max-width:640px}
-#log p,.tool,details,#sources{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+#log p,.tool,details,#sources{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--lift);}
 #log p{width:fit-content;max-width:86%;padding:14px 18px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere;border-bottom-left-radius:8px}
 #log p.you{margin-left:auto;background:rgba(120,150,255,.24);border-radius:24px 24px 8px 24px}
 details{padding:0 22px;margin-top:auto}
@@ -60,7 +60,7 @@ button{cursor:pointer}
 #wake{width:100%}
 [hidden]{display:none!important}
 #overlay{position:fixed;inset:0;z-index:5;background:rgba(3,5,20,.75);padding:16px;display:flex;justify-content:center}
-#picker{width:100%;max-width:640px;overflow-y:auto;padding:18px;border-radius:24px;border:1px solid var(--edge);background:rgba(20,26,58,.88);box-shadow:var(--lift);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px)}
+#picker{width:100%;max-width:640px;overflow-y:auto;padding:18px;border-radius:24px;border:1px solid var(--edge);background:rgba(20,26,58,.88);box-shadow:var(--lift);}
 #results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:6px 0}
 #results button[aria-pressed=true]{border-color:var(--glow)}
 #results small{display:block;opacity:.65;overflow-wrap:anywhere}
@@ -98,7 +98,7 @@ body.pong #wave{height:min(55vh,440px);-webkit-mask-image:none;mask-image:none;t
 #burger{position:fixed;left:12px;top:12px;z-index:3;width:48px;height:48px;font-size:24px;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px}
 #full{position:fixed;left:68px;top:12px;z-index:3;width:48px;height:48px;font-size:22px;line-height:1;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px}
 #full:hover{background:rgba(255,255,255,.15)}
-#cam{position:fixed;left:12px;bottom:12px;z-index:6;width:min(280px,60vw);padding:10px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);box-shadow:var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);display:flex;flex-direction:column;gap:8px}
+#cam{position:fixed;left:12px;bottom:12px;z-index:6;width:min(280px,60vw);padding:10px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);box-shadow:var(--lift);display:flex;flex-direction:column;gap:8px}
 #cam video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#000;transform:scaleX(-1)}
 #cam button{color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:9px 14px;font:300 15px Outfit,system-ui}
 #camnote{flex:1;text-align:right;font-size:13px;opacity:.7}
@@ -113,6 +113,22 @@ body.pong #wave{height:min(55vh,440px);-webkit-mask-image:none;mask-image:none;t
 #gamelist li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
 .bar{display:flex;align-items:center;gap:10px}
 #arcadestatus{flex:1;text-align:center;font-size:15px}
+#pic{width:100%;max-width:640px;padding:12px;text-align:center;border-radius:24px;background:var(--glass);border:1px solid var(--edge)}
+#pic img{max-width:100%;max-height:55vh;border-radius:16px}
+#pic button{color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:9px 16px;font:300 16px Outfit,system-ui}
+#pic .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+/* Drifting glows: only transform changes, so the GPU can move them without repainting. */
+body::before,body::after{will-change:transform}
+body::before{animation:drift 24s ease-in-out infinite alternate}
+body::after{animation:drift 31s ease-in-out infinite alternate-reverse}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+/* Fake glass and flat panels: nothing here needs re-blurring every frame. */
+:root{--glass:rgba(58,66,120,.55);--lift:none}
+#talk{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 48%,rgba(120,110,230,.35)),#2a2364!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.35)!important}
+#talk.rec{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 48%,rgba(255,150,100,.4)),#b8364f!important}
+#clock{text-shadow:0 0 40px rgba(160,200,255,.5)}
+#talk{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 40px rgba(139,92,246,.65)!important}
+#talk.rec{box-shadow:0 0 48px rgba(255,95,109,.75)!important}
 </style>
 </head>
 <body>
@@ -133,6 +149,7 @@ body.pong #wave{height:min(55vh,440px);-webkit-mask-image:none;mask-image:none;t
 <p><button id="wake">Turn on wake word</button></p>
 <label class="switch"><input id="follow" type="checkbox" checked> Keep listening after a reply</label>
 <label>Personality and instructions<textarea id="persona" rows="4" placeholder="e.g. Talk like a calm butler and call me sir."></textarea></label>
+<label>Serper key (for pictures)<input id="serper" type="password"></label>
 <label>Home city<input id="city" placeholder="e.g. Portland"></label>
 <div>Memory<ul id="memlist"></ul></div>
 <label class="switch"><input id="web" type="checkbox"> Let it search the web (costs extra)</label>
@@ -152,24 +169,11 @@ body.pong #wave{height:min(55vh,440px);-webkit-mask-image:none;mask-image:none;t
 <button id="quit" hidden>Quit ping pong</button>
 <button id="talk">Tap to talk</button>
 </div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<filter id="lens" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="264" height="84" color-interpolation-filters="sRGB">
-<feImage id="lensmap" x="0" y="0" width="264" height="84" preserveAspectRatio="none" result="map"/>
-<feGaussianBlur in="SourceGraphic" stdDeviation="1" result="soft"/>
-<feDisplacementMap in="soft" in2="map" scale="80" xChannelSelector="R" yChannelSelector="G" result="d1"/>
-<feColorMatrix in="d1" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-<feDisplacementMap in="soft" in2="map" scale="72" xChannelSelector="R" yChannelSelector="G" result="d2"/>
-<feColorMatrix in="d2" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
-<feDisplacementMap in="soft" in2="map" scale="64" xChannelSelector="R" yChannelSelector="G" result="d3"/>
-<feColorMatrix in="d3" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
-<feBlend in="red" in2="green" mode="screen" result="rg"/>
-<feBlend in="rg" in2="blue" mode="screen"/>
-</filter>
-</svg>
 
 <div id="status" role="status"></div>
 <div id="arcade" hidden><div class="bar"><button id="arcadeedit">Edit</button><span id="arcadestatus"></span><button id="arcadeclose">Close</button></div></div>
 <div class="tool" id="albox" hidden><span id="allist"></span><button id="alstop" hidden>Stop alarm</button></div>
+<div id="pic" hidden></div>
 <div id="game" hidden></div>
 <div id="cam" hidden>
 <video id="camvideo" playsinline muted autoplay></video>
@@ -235,7 +239,7 @@ try {
 } catch {}
 const status = t => { $('status').textContent = t; $('arcadestatus').textContent = t; };
 
-for (const id of ['key', 'llm', 'stt', 'tts', 'city', 'persona']) {
+for (const id of ['key', 'llm', 'stt', 'tts', 'city', 'persona', 'serper']) {
   if (load(id) !== null && (load(id) || id === 'persona')) $(id).value = load(id);
   $(id).onchange = () => save(id, $(id).value.trim());
 }
@@ -435,7 +439,7 @@ function drawFace(t, w, h) {
   const ew = size * eye.w, eh = size * 1.3 * eye.h * blink;
   g.fillStyle = mode === 'rec' ? '#ffb3a7' : '#9fe3ff';
   g.shadowColor = g.fillStyle;
-  g.shadowBlur = 24;
+  g.shadowBlur = 0;
   for (const side of [-1, 1]) {
     const x = w / 2 + side * size * 1.05 + eye.x * size * 0.3, y = h / 2 + eye.y * size * 0.25;
     const p = pulls[side < 0 ? 0 : 1];
@@ -465,6 +469,15 @@ function drawFace(t, w, h) {
       g.arcTo(l, bottom, l, top, r);
       g.arcTo(l, top, l + ew, top, r * (1 - eye.lid));
     }
+    g.closePath();
+    g.lineJoin = 'round';
+    g.strokeStyle = g.fillStyle;
+    for (const [width, alpha] of [[34, 0.04], [26, 0.05], [19, 0.07], [12, 0.1], [6, 0.18]]) {
+      g.lineWidth = width;
+      g.globalAlpha = alpha;
+      g.stroke();
+    }
+    g.globalAlpha = 1;
     g.fill();
     g.restore();
   }
@@ -582,7 +595,7 @@ function drawPong(t, w, h) {
     g.font = '500 34px Outfit, sans-serif';
     g.fillText(p.mine >= 7 ? 'You win! Tap to play again' : 'I win! Tap to play again', w / 2, h / 2);
   }
-  g.shadowBlur = 16;
+  g.shadowBlur = 0;
   g.fillStyle = g.shadowColor = '#9fe3ff';
   const slide = (1 - ease) * 60;
   g.fillRect(edge - 12 - slide, p.me * h - paddle / 2, 12, paddle);
@@ -605,12 +618,16 @@ function drawPong(t, w, h) {
   }
 }
 
+let lastDraw = 0;
 function draw(t) {
   requestAnimationFrame(draw);
-  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  g.scale(dpr, dpr);
+  if (!$('arcade').hidden || !$('drawer').hidden) return;
+  const busyNow = pong || grab || mode !== 'idle';
+  if (!pong && !$('face').checked && t - lastDraw < (busyNow ? 32 : 66)) return;
+  lastDraw = t;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  else g.clearRect(0, 0, w, h);
   if (pong) return drawPong(t, w, h);
   if ($('face').checked) return drawFace(t, w, h);
   g.strokeStyle = g.fillStyle = mode === 'rec' ? '#ff7d95' : '#4cc3ff';
@@ -620,7 +637,7 @@ function draw(t) {
   (mode === 'rec' ? ['#ff5f6d', '#ffc371', '#ff5f6d'] : ['#5ee7ff', '#a78bfa', '#ff8fd0']).forEach((col, i) => shade.addColorStop(i / 2, col));
   g.strokeStyle = g.fillStyle = shade;
   g.shadowColor = mode === 'rec' ? '#ff7d95' : '#8b9cff';
-  g.shadowBlur = 16;
+  g.shadowBlur = 0;
   if (mode === 'think') {
     const base = h * 0.3 + Math.sin(t / 450) * h * 0.04;
     for (let layer = 0; layer < 3; layer++) {
@@ -643,33 +660,14 @@ function draw(t) {
     const y = live ? (samples[Math.floor(x / w * 1023)] - 128) / 128 * h * 1.2 : Math.sin(x / 46 + t / 900) * 13 + Math.sin(x / 27 - t / 1300) * 6;
     g.lineTo(x, h / 2 + Math.max(-h / 2, Math.min(h / 2, y)));
   }
-  g.stroke();
+  for (const [width, alpha] of [[14, 0.1], [8, 0.2], [3, 1]]) {
+    g.lineWidth = width;
+    g.globalAlpha = alpha;
+    g.stroke();
+  }
+  g.globalAlpha = 1;
 }
 requestAnimationFrame(draw);
-
-// Glass lens: red/green store how far each pixel bends toward the middle.
-// Only Chromium can use an SVG filter as a backdrop; others keep the CSS blur.
-if (/Chrome\//.test(navigator.userAgent)) {
-  const w = 264, h = 84, r = h / 2, bezel = 32;
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const cx = c.getContext('2d'), img = cx.createImageData(w, h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const px = x + 0.5, py = y + 0.5;
-    const dx = px - Math.max(r, Math.min(w - r, px)), dy = py - r;
-    const dist = Math.hypot(dx, dy) || 1;
-    const edge = Math.max(0, Math.min(1, 1 - (r - dist) / bezel));
-    const bend = 1 - Math.sqrt(1 - edge * edge);
-    const i = (y * w + x) * 4;
-    img.data[i] = 128 - dx / dist * bend * 127;
-    img.data[i + 1] = 128 - dy / dist * bend * 127;
-    img.data[i + 2] = 128;
-    img.data[i + 3] = 255;
-  }
-  cx.putImageData(img, 0, 0);
-  $('lensmap').setAttribute('href', c.toDataURL());
-  $('talk').style.backdropFilter = 'url(#lens) saturate(1.5) brightness(1.08)';
-}
 
 function listen(node) {
   analyser = ctx.createAnalyser();
@@ -779,7 +777,54 @@ function showSources(notes) {
   $('sources').hidden = !seen.size;
   document.body.classList.toggle('cited', seen.size > 0);
 }
+function hidePicture() {
+  $('pic').hidden = true;
+  $('pic').replaceChildren();
+  return 'Picture closed.';
+}
+async function showPicture(query) {
+  const key = $('serper').value.trim();
+  if (!key) return 'Add your Serper key in Settings to see pictures.';
+  let found;
+  try {
+    const r = await fetch('https://google.serper.dev/images', {
+      method: 'POST',
+      signal: abort.signal,
+      headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: query, num: 10, safe: 'active' })
+    });
+    if (!r.ok) return 'The picture search failed with error ' + r.status + '.';
+    found = ((await r.json()).images || []).filter(i => /^https:/.test(i.imageUrl));
+  } catch (e) {
+    return 'I could not reach the picture search.';
+  }
+  if (!found.length) return 'I did not find a picture of ' + query + '.';
+  let n = 0;
+  const img = document.createElement('img'), link = document.createElement('a'), next = document.createElement('button'), close = document.createElement('button'), row = document.createElement('div');
+  const show = () => {
+    img.onerror = () => { img.onerror = null; img.src = found[n].thumbnailUrl; };
+    img.referrerPolicy = 'no-referrer';
+    img.src = found[n].imageUrl;
+    img.alt = query;
+    link.href = /^https?:/.test(found[n].link) ? found[n].link : found[n].imageUrl;
+    link.textContent = found[n].source || 'Source';
+  };
+  link.target = '_blank';
+  link.rel = 'noopener';
+  next.textContent = 'Next';
+  next.onclick = () => { n = (n + 1) % found.length; show(); };
+  close.textContent = 'Close';
+  close.onclick = hidePicture;
+  row.className = 'row';
+  row.append(next, link, close);
+  show();
+  $('pic').replaceChildren(img, row);
+  $('pic').hidden = false;
+  return 'Here is a picture of ' + query + '.';
+}
+
 function clearConvo() {
+  hidePicture();
   history.length = 0;
   $('log').replaceChildren();
   showSources();
@@ -1110,6 +1155,8 @@ const myTools = [
   fn('ping_pong', 'Start or stop an on-screen ping pong game against the user.', { action: { type: 'string', enum: ['start', 'stop'] } }, ['action']),
   fn('make_game', 'Invent and build a new playable game on screen when the user asks for one, other than ping pong.', { idea: { type: 'string', description: 'What the game should be' } }, ['idea']),
   fn('close_game', 'Close the invented game.', {}, []),
+  fn('show_picture', 'Search the web for a picture and put it on screen.', { query: str }, ['query']),
+  fn('hide_picture', 'Close the picture on screen.', {}, []),
   fn('get_weather', 'Current weather and 4 day forecast. Leave city empty for home.', { city: str }, []),
   fn('open_camera', 'Turn on the camera for 5 seconds, take a photo of what the user is showing you, and attach it to the conversation so you can see it. Use it when the user asks about a thing they can hold up, such as "what is this", "read this" or "what does this say". The brain model must be able to see images.', {}, []),
   fn('close_camera', 'Turn the camera off when the user is done showing things.', {}, []),
@@ -1128,6 +1175,8 @@ async function runTool(name, a) {
   if (name === 'ping_pong') return a.action === 'stop' ? stopPong() : startPong();
   if (name === 'make_game') return makeGame(a.idea);
   if (name === 'close_game') return closeArcade();
+  if (name === 'show_picture') return showPicture(a.query);
+  if (name === 'hide_picture') return hidePicture();
   if (name === 'get_weather') return getWeather(a.city);
   if (name === 'open_camera') return openCamera();
   if (name === 'close_camera') return closeCamera();
@@ -1300,7 +1349,8 @@ async function answer(blob) {
 
     status('Thinking');
     const voice = speaker(mine);
-    const done = command(heard);
+    const wanted = heard.match(/\b(?:pull up|show me|show|find me|get me)\s+(?:a |an |some )?(?:picture|photo|image|pic)s? of (.+?)[.?!]*$/i);
+    const done = wanted ? await showPicture(wanted[1]) : command(heard);
     const chat = done ? { choices: [{ message: { content: done } }] } : await think(voice.feed);
     if (mine !== turn) return;
     const reply = chat.choices[0].message.content;
